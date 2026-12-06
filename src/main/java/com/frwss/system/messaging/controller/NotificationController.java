@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Locale;
+import com.frwss.system.messaging.model.NotificationType;
+import com.frwss.system.messaging.service.NotificationGroup;
 import java.util.stream.Collectors;
 
 /**
@@ -87,7 +90,18 @@ public class NotificationController {
                     notifications != null ? notifications.size() : 0,
                     userId, unreadCount);
 
-            model.addAttribute("notifications", notifications != null ? notifications : List.of());
+            List<Notification> items = notifications != null ? notifications : List.of();
+            model.addAttribute("notifications", items);
+            model.addAttribute("notificationGroups", NotificationGroup.from(items));
+            model.addAttribute("mutedTypes", notificationService.getMutedTypes(userId));
+            model.addAttribute("notificationTypes", NotificationType.values());
+            String role = securityContextAdapter.getCurrentUserRole();
+            model.addAttribute("recommendedTypes", switch (role == null ? "" : role.toUpperCase(Locale.ROOT)) {
+                case "APPROVER" -> List.of("APPROVAL", "WORKFLOW", "TASK");
+                case "ENTRY_STAFF" -> List.of("UPLOAD", "RECONCILIATION", "APPROVED", "REJECTED");
+                case "AUDITOR" -> List.of("RECONCILIATION", "SYSTEM", "WORKFLOW");
+                default -> List.of("SYSTEM", "APPROVAL", "RECONCILIATION");
+            });
             model.addAttribute("unreadCount", unreadCount);
         } catch (Exception e) {
             log.error("Error loading notifications: {}", e.getMessage(), e);
@@ -96,6 +110,19 @@ public class NotificationController {
             model.addAttribute("unreadCount", 0);
         }
         return "notifications/notifications";
+    }
+
+    @PostMapping("/preferences")
+    public String updatePreferences(@RequestParam(name = "muted", required = false) List<String> muted,
+                                    RedirectAttributes redirect) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            redirect.addFlashAttribute("error", "Sign in to update notification preferences.");
+        } else {
+            notificationService.saveMutedTypes(userId, muted == null ? List.of() : muted);
+            redirect.addFlashAttribute("successMessage", "Notification preferences saved.");
+        }
+        return "redirect:/notifications";
     }
 
     /**
@@ -191,8 +218,9 @@ public class NotificationController {
             List<Notification> notifications = notificationService.getNotifications(userId);
             if (notifications == null) return List.of();
 
-            return notifications.stream()
+            return NotificationGroup.from(notifications).stream()
                     .limit(5)
+                    .map(NotificationGroup::latest)
                     .map(n -> {
                         NotificationDto dto = new NotificationDto();
                         dto.setId(n.getId());
@@ -200,7 +228,7 @@ public class NotificationController {
                         dto.setMessage(n.getMessage());
                         dto.setType(n.getType());
                         dto.setIsRead(n.getIsRead());
-                        dto.setLink(n.getLink());
+                        dto.setLink(NotificationService.destination(n));
                         dto.setCreatedAt(n.getCreatedAt());
                         dto.setEntityType(n.getEntityType());
                         dto.setEntityId(n.getEntityId());

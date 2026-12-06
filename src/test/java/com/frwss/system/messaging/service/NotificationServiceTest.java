@@ -3,6 +3,7 @@ package com.frwss.system.messaging.service;
 import com.frwss.system.messaging.model.Notification;
 import com.frwss.system.messaging.model.NotificationType;
 import com.frwss.system.messaging.repository.NotificationRepository;
+import com.frwss.system.messaging.repository.NotificationPreferenceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,9 @@ class NotificationServiceTest {
 
     @Mock
     private NotificationRepository notificationRepository;
+
+    @Mock
+    private NotificationPreferenceRepository preferences;
 
     @InjectMocks
     private NotificationService notificationService;

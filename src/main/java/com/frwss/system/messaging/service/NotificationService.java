@@ -3,15 +3,21 @@ package com.frwss.system.messaging.service;
 import com.frwss.system.messaging.exception.MessagingAccessDeniedException;
 import com.frwss.system.messaging.exception.MessagingNotFoundException;
 import com.frwss.system.messaging.model.Notification;
+import com.frwss.system.messaging.model.NotificationPreference;
 import com.frwss.system.messaging.model.NotificationType;
 import com.frwss.system.messaging.repository.NotificationRepository;
+import com.frwss.system.messaging.repository.NotificationPreferenceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Service for handling notifications
@@ -29,7 +35,11 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
 
-    public NotificationService(NotificationRepository notificationRepository) {
+    private final NotificationPreferenceRepository preferences;
+
+    public NotificationService(NotificationRepository notificationRepository,
+                               NotificationPreferenceRepository preferences) {
+        this.preferences = preferences;
         this.notificationRepository = notificationRepository;
     }
 
@@ -44,6 +54,7 @@ public class NotificationService {
      * @param link URL to navigate to (optional)
      * @param entityType Type of entity referenced (optional)
      * @param entityId ID of entity referenced (optional)
+     * @return the saved notification, or null when the recipient muted this category
      */
     @Transactional
     public Notification createNotification(
@@ -55,6 +66,10 @@ public class NotificationService {
             String link,
             String entityType,
             String entityId) {
+
+        if (getMutedTypes(recipientId).contains(type.name())) {
+            return null;
+        }
 
         log.info("Creating notification for user {}: {}", recipientId, title);
 
@@ -143,6 +158,38 @@ public class NotificationService {
         notification.setIsDeleted(true);
         notificationRepository.save(notification);
         log.info("🗑️ Notification {} deleted by user {}", notificationId, userId);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<String> getMutedTypes(Long userId) {
+        return preferences.findById(userId)
+                .map(preference -> Arrays.stream(preference.getMutedTypes().split(","))
+                        .filter(value -> !value.isBlank()).collect(Collectors.toUnmodifiableSet()))
+                .orElse(Set.of());
+    }
+
+    @Transactional
+    public void saveMutedTypes(Long userId, List<String> mutedTypes) {
+        Set<String> selected = Set.copyOf(mutedTypes);
+        String stored = Arrays.stream(NotificationType.values())
+                .map(Enum::name).filter(selected::contains).collect(Collectors.joining(","));
+        preferences.save(new NotificationPreference(userId, stored));
+    }
+
+    public static String destination(Notification notification) {
+        String type = notification.getType();
+        String id = notification.getEntityId();
+        if (id != null && id.matches("[0-9]{1,18}")
+                && (NotificationType.APPROVED.name().equals(type) || NotificationType.REJECTED.name().equals(type))
+                && "RECONCILIATION".equalsIgnoreCase(notification.getEntityType())) {
+            return UriComponentsBuilder.fromPath("/reconciliation")
+                    .queryParam("resultId", "{record}").encode().buildAndExpand(id).toUriString();
+        }
+        String link = notification.getLink();
+        if ("/ingestion/dashboard".equals(link)) {
+            return "/ingestion";
+        }
+        return link != null && link.matches("/[a-zA-Z0-9][a-zA-Z0-9/_-]*") ? link : null;
     }
 
     // ========== Business-Specific Notification Methods ==========
@@ -244,7 +291,7 @@ public class NotificationService {
                 "File Upload Complete",
                 "File '" + filename + "' has been uploaded by " + uploader + ".",
                 NotificationType.UPLOAD,
-                "/ingestion/dashboard",
+                "/ingestion",
                 "UPLOAD",
                 filename
         );

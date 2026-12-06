@@ -154,8 +154,11 @@
    const search=document.createElement('input');search.type='search';search.className='form-control';search.placeholder='Search notifications';search.setAttribute('aria-label','Search notifications');
    const state=document.createElement('select');state.className='form-select w-auto';state.setAttribute('aria-label','Read status');['All','Unread','Read'].forEach(text=>state.add(new Option(text,text)));
    const type=document.createElement('select');type.className='form-select w-auto';type.setAttribute('aria-label','Notification type');type.add(new Option('All types',''));new Set(notifications.map(el=>el.querySelector('.notification-type')?.textContent.trim()).filter(Boolean)).forEach(text=>type.add(new Option(text,text)));
-   const output=document.createElement('output');output.setAttribute('aria-live','polite');bar.append(search,state,type,output);notifications[0].before(bar);
-   const filter=()=>{let count=0;notifications.forEach(el=>{const unread=!!el.querySelector('.notification-new');const show=el.textContent.toLowerCase().includes(search.value.toLowerCase())&&(state.value==='All'||(state.value==='Unread')===unread)&&(!type.value||el.querySelector('.notification-type')?.textContent.trim()===type.value);el.hidden=!show;if(show)count++;});output.textContent=count+' notifications'+(count?'':' — clear filters to see more');};[search,state,type].forEach(el=>el.addEventListener('input',filter));filter();
+   const output=document.createElement('output');output.setAttribute('aria-live','polite');bar.append(search,state,type,output);(notifications[0].closest(".notification-group") || notifications[0]).before(bar);
+   const filter=()=>{let count=0;notifications.forEach(el=>{const unread=!!el.querySelector('.notification-new');const show=el.textContent.toLowerCase().includes(search.value.toLowerCase())&&(state.value==='All'||(state.value==='Unread')===unread)&&(!type.value||el.querySelector('.notification-type')?.textContent.trim()===type.value);el.hidden=!show;if(show)count++;});document.querySelectorAll('.notification-group').forEach(group=>{
+    group.hidden=!group.querySelector('.notification-card:not([hidden])');
+    if ((search.value || state.value !== 'All' || type.value) && !group.hidden) group.open=true;
+   });output.textContent=count+' notifications'+(count?'':' — clear filters to see more');};[search,state,type].forEach(el=>el.addEventListener('input',filter));filter();
   }
   // Explain report selections and detect reversed date ranges before submission.
   if(location.pathname.includes('/report')) document.querySelectorAll('form').forEach(form=>{

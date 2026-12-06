@@ -261,10 +261,37 @@
 
 
         <!-- ===================== Notification List ===================== -->
+        <details th:if="${notificationTypes != null}" class="card mb-4 p-3">
+            <summary class="fw-semibold">Notification preferences</summary>
+            <p class="text-muted small mt-3">Mute categories to stop future alerts. Your existing notifications remain available.</p>
+            <form th:action="@{/notifications/preferences}" method="post">
+                <fieldset class="d-flex flex-wrap gap-3 mb-3">
+                    <legend class="fs-6">Mute categories</legend>
+                    <label th:each="type : ${notificationTypes}" class="d-flex align-items-center gap-2">
+                        <input type="checkbox" class="form-check-input mt-0" name="muted"
+                               th:value="${type.name()}" th:checked="${mutedTypes.contains(type.name())}">
+                        <span th:text="${#strings.capitalize(#strings.toLowerCase(type.name()))}"></span>
+                        <small class="text-muted" th:if="${recommendedTypes.contains(type.name())}">Recommended for your role</small>
+                    </label>
+                </fieldset>
+                <button type="submit" class="btn btn-primary">Save preferences</button>
+            </form>
+        </details>
+
         <div class="notification-list">
 
+            <details th:each="group : ${notificationGroups}" class="notification-group mb-3"
+                     th:open="${group.items().size() == 1}">
+                <summary th:if="${group.items().size() > 1}" class="card p-3 mb-2">
+                    <span class="fw-semibold" th:text="${group.latest().title}"></span>
+                    <span class="badge text-bg-secondary ms-2" th:text="|${group.items().size()} events|"></span>
+                    <span th:if="${group.unreadCount() > 0}" class="badge text-bg-primary"
+                          th:text="|${group.unreadCount()} unread|"></span>
+                </summary>
+                <summary th:if="${group.items().size() == 1}" hidden>Notification</summary>
             <!-- Notification Card -->
-            <div th:each="notification : ${notifications}"
+            <div th:each="notification : ${group.items()}"
+                 th:with="destination=${T(com.frwss.system.messaging.service.NotificationService).destination(notification)}"
                  class="notification-card"
                  th:classappend="${!notification.isRead} ? ' unread' : ''">
 
@@ -364,8 +391,8 @@
 
                             <div>
 
-                                <a th:if="${notification.link}"
-                                   th:href="${notification.link}"
+                                <a th:if="${destination}"
+                                   th:href="${destination}"
                                    class="btn btn-sm btn-outline-primary">
 
                                     <i class="bi bi-eye me-1"></i>
@@ -373,7 +400,7 @@
 
                                 </a>
 
-                                <span th:if="${notification.link == null}"
+                                <span th:if="${destination == null}"
                                       class="text-muted small">
                             No action required
                         </span>
@@ -431,6 +458,7 @@
 
             </div>
 
+            </details>
             <!-- Empty State -->
 
             <div th:if="${#lists.isEmpty(notifications)}"

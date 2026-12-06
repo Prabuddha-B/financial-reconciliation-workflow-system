@@ -16,7 +16,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         SELECT n FROM Notification n 
         WHERE n.recipientId = :userId 
         AND n.isDeleted = false 
-        ORDER BY n.createdAt DESC
+        ORDER BY n.createdAt DESC, n.id DESC
     """)
     List<Notification> findByRecipientId(@Param("userId") Long userId);
 
@@ -28,7 +28,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         WHERE n.recipientId = :userId 
         AND n.isRead = false 
         AND n.isDeleted = false
-        ORDER BY n.createdAt DESC
+        ORDER BY n.createdAt DESC, n.id DESC
     """)
     List<Notification> findUnreadByRecipientId(@Param("userId") Long userId);
 

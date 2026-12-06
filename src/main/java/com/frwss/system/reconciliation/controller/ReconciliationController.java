@@ -66,6 +66,7 @@ public class ReconciliationController {
     public String showReconciliationDashboard(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String limit,
+            @RequestParam(required = false) Long resultId,
             Model model
     ){
         List<ReconciliationResult> results;
@@ -77,6 +78,10 @@ public class ReconciliationController {
             results = reconciliationService.getAllResults();
         }
 
+        if (resultId != null) {
+            results = results.stream().filter(result -> resultId.equals(result.getId())).toList();
+        }
+        model.addAttribute("linkedRecord", resultId);
         results = applyDisplayLimit(results, limit);
 
         model.addAttribute("results", results);
