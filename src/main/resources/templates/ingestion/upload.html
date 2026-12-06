@@ -6,7 +6,7 @@
 
 <head th:replace="~{fragments/header :: header('Upload Data File')}"></head>
 
-<body class="bg-light">
+<body class="ux-page bg-light"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <!-- ===== Reusable Navigation Bar ===== -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -21,7 +21,7 @@
             <div>
                 <h1 class="display-6 fw-bold mb-2">
                     Upload Data File
-                </h1>
+                </h1><p class="ux-guidance">Select the record type, choose a file, then review the upload result before continuing.</p>
                 <p class="text-secondary fs-5 mb-0">
                     Upload receipt and financial datasets for validation before reconciliation.
                 </p>
@@ -94,8 +94,8 @@
                     </div>
 
                     <!--------------------- Upload Feedback --------------------------------------->
-                    <p id="fileName" class="text-success fw-semibold mb-2"></p>
-                    <p id="fileError" class="text-danger fw-semibold mb-4"></p>
+                    <p id="fileName" aria-live="polite" class="text-success fw-semibold mb-2"></p>
+                    <p id="fileError" aria-live="polite" class="text-danger fw-semibold mb-4"></p>
 
                     <!--------------------- Upload Button ------------------------------------>
                     <div class="d-grid d-md-flex">
@@ -178,8 +178,8 @@
                                 <div class="form-text">Only CSV format supported for bulk upload. File size limit: 50MB</div>
                             </div>
 
-                            <div id="bulkFileError" class="text-danger fw-semibold mb-2"></div>
-                            <div id="bulkFileName" class="text-success fw-semibold mb-2"></div>
+                            <div id="bulkFileError" aria-live="polite" class="text-danger fw-semibold mb-2"></div>
+                            <div id="bulkFileName" aria-live="polite" class="text-success fw-semibold mb-2"></div>
 
                             <button id="bulkUploadBtn" type="submit" class="btn btn-success px-4">
                                 <i class="bi bi-rocket-takeoff me-2"></i>
@@ -203,7 +203,9 @@
             const dropArea = document.getElementById("dropArea");
             const fileInput = document.getElementById("fileInput");
 
-            dropArea.addEventListener("click", () => fileInput.click());
+            dropArea.addEventListener("click", event => {
+                if (event.target !== fileInput) fileInput.click();
+            });
 
             dropArea.addEventListener("dragover", (e) => {
                 e.preventDefault();
@@ -257,7 +259,7 @@
                 return;
             }
 
-            fileName.innerText = "Selected: " + file.name;
+            fileName.innerText = "Selected: " + file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
         }
 
         // Bulk file selection handler
@@ -325,8 +327,6 @@
 
     <!-- Footer -->
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

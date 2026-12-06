@@ -814,7 +814,7 @@
 
 </style>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="ux-page d-flex flex-column min-vh-100"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -828,7 +828,7 @@
                     <h1 class="hero-title">
                         <i class="bi bi-speedometer2"></i>
                         Welcome back, <span class="user-name" th:text="${currentUser}">admin</span>
-                    </h1>
+                    </h1><p class="ux-guidance">Manage users and reference settings here. Use the operational modules for daily processing and review.</p>
                     <p class="hero-subtitle">
                         <i class="bi bi-bar-chart-line me-1"></i>
                         System overview with user and reconciliation analytics

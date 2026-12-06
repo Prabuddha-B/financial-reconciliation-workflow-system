@@ -372,70 +372,10 @@
         }
     }
 
-    /* ==========================================
-   Dark Mode Support
-   ========================================== */
-
-    [data-bs-theme="dark"] .card,
-    [data-bs-theme="dark"] .card-header,
-    [data-bs-theme="dark"] .info-box,
-    [data-bs-theme="dark"] .role-card,
-    [data-bs-theme="dark"] .form-control,
-    [data-bs-theme="dark"] .btn-secondary-custom {
-        background-color: #1f2937 !important;
-        color: #f8f9fa !important;
-    }
-
-    [data-bs-theme="dark"] .card-header {
-        border-bottom: 1px solid #374151 !important;
-    }
-
-    [data-bs-theme="dark"] .info-box {
-        border-color: #374151 !important;
-    }
-
-    [data-bs-theme="dark"] .form-control {
-        border-color: #4b5563 !important;
-    }
-
-    [data-bs-theme="dark"] .form-control::placeholder {
-        color: #9ca3af !important;
-    }
-
-    [data-bs-theme="dark"] .form-label,
-    [data-bs-theme="dark"] .card-header h5,
-    [data-bs-theme="dark"] .role-name,
-    [data-bs-theme="dark"] .info-text strong {
-        color: #f8f9fa !important;
-    }
-
-    [data-bs-theme="dark"] .info-text {
-        color: #d1d5db !important;
-    }
-
-    [data-bs-theme="dark"] .info-item {
-        border-bottom-color: #374151 !important;
-    }
-
-    [data-bs-theme="dark"] .role-card {
-        border-color: #4b5563 !important;
-    }
-
-    [data-bs-theme="dark"] .role-card:hover {
-        background-color: #273449 !important;
-    }
-
-    [data-bs-theme="dark"] .role-card.selected {
-        background-color: #1e3a8a !important;
-        border-color: #3b82f6 !important;
-    }
-
-    [data-bs-theme="dark"] .btn-secondary-custom {
-        border-color: #4b5563 !important;
-    }
 </style>
+<link rel="stylesheet" th:href="@{/css/common/user-form.css}">
 
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="ux-page user-form-page d-flex flex-column min-vh-100 bg-light"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -694,7 +634,7 @@
             // Validate role selection
             if (!selectedRole) {
                 e.preventDefault();
-                alert('Please select a role for the user.');
+                frwssDialogs.notify('Please select a role for the user.');
 
                 // Highlight role cards
                 document.querySelectorAll('.role-card').forEach(card => {
@@ -709,7 +649,7 @@
             // Validate PIN match
             if (pin !== confirmPin) {
                 e.preventDefault();
-                alert('PIN and Confirm PIN do not match. Please try again.');
+                frwssDialogs.notify('PIN and Confirm PIN do not match. Please try again.');
 
                 // Highlight PIN fields
                 const pinField = document.querySelector('input[name="pin"]');
@@ -726,7 +666,7 @@
             // Validate PIN is exactly 4 digits (already enforced by HTML pattern)
             if (!/^[0-9]{4}$/.test(pin)) {
                 e.preventDefault();
-                alert('PIN must be exactly 4 digits (0-9).');
+                frwssDialogs.notify('PIN must be exactly 4 digits (0-9).');
 
                 const pinField = document.querySelector('input[name="pin"]');
                 pinField.style.borderColor = '#dc3545';

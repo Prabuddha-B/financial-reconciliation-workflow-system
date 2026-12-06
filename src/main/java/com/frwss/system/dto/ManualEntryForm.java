@@ -4,6 +4,8 @@
 
 package com.frwss.system.dto;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,6 +31,7 @@ public class ManualEntryForm {
     private LocalDate paymentDate;
     private LocalDate purchaseDate;
     private LocalDate recordDate;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime createdAt;
 
     public String getReceiptId() { return receiptId; }

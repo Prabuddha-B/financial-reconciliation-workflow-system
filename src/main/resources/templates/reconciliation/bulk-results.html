@@ -86,7 +86,7 @@
 
 </style>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
 <!-- Nav Bar -->
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -98,7 +98,7 @@
     <div>
       <h1 class="h3 mb-2">
         <i class="bi bi-diagram-3 me-2"></i>Bulk Reconciliation Results
-      </h1>
+      </h1><p class="ux-guidance">Review the overall outcome, then open a bulk result to inspect its child records and exceptions.</p>
       <p class="frwss-subtitle mb-0">
         One-to-many reconciliation results showing bulk transactions and their matched children
       </p>
@@ -444,8 +444,6 @@
 <!-- ========================================== -->
 <!-- INCLUDE SCRIPTS FRAGMENT                   -->
 <!-- ========================================== -->
-<div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-<div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 <!-- Row click opens the detail panel with the bulk record's children -->
 <script>

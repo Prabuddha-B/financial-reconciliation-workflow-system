@@ -433,28 +433,10 @@
         }
     }
     /* Dark Mode Text Fix */
-    [data-bs-theme="dark"] .page-header h2,
-    [data-bs-theme="dark"] .module-text,
-    [data-bs-theme="dark"] .category-text,
-    [data-bs-theme="dark"] .description-text,
-    [data-bs-theme="dark"] .empty-state h5 {
-        color: #f8f9fa !important;
-    }
-
-    [data-bs-theme="dark"] .page-header .text-muted,
-    [data-bs-theme="dark"] .empty-state,
-    [data-bs-theme="dark"] .empty-state p {
-        color: #adb5bd !important;
-    }
-
-    [data-bs-theme="dark"] .table thead th {
-        color: #212529 !important;
-    }
-
-
 </style>
+<link rel="stylesheet" th:href="@{/css/common/tax-configuration.css}">
 
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="ux-page tax-page d-flex flex-column min-vh-100 bg-light"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -599,7 +581,7 @@
                                               th:action="@{/admin/tax-configurations/{id}/deactivate(id=${config.id})}"
                                               method="post"
                                               class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to deactivate this tax configuration?');">
+                                              data-confirm="Are you sure you want to deactivate this tax configuration?">
 
                                             <button type="submit"
                                                     class="btn-action btn-deactivate"
@@ -615,7 +597,7 @@
                                               th:action="@{/admin/tax-configurations/{id}/activate(id=${config.id})}"
                                               method="post"
                                               class="d-inline"
-                                              onsubmit="return confirm('Activate this tax configuration?');">
+                                              data-confirm="Activate this tax configuration?">
 
                                             <button type="submit"
                                                     class="btn-action btn-activate"

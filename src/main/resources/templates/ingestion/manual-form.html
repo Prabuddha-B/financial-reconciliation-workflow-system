@@ -16,8 +16,10 @@
             width: 100%;
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/common/dialogs.css}">
+    <script defer th:src="@{/js/dialogs.js}"></script>
 </head>
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <!-- Nav Bar -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -159,7 +161,7 @@
                 <div class="modal-footer">
                     <a class="btn btn-primary"
            th:href="@{/ingestion/manual(dataType=${dataType}, mode='ADD')}"
-                       onclick="return confirm('Start a new entry? Unsaved changes will be lost.')">
+                       data-confirm="Start a new entry? Unsaved changes will be lost.">
                         Add New
                     </a>
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
@@ -193,8 +195,6 @@
 
     <!-- Footer -->
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

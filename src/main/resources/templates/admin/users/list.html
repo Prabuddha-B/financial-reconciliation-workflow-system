@@ -8,7 +8,7 @@
 
 <link rel="stylesheet" th:href="@{/css/common/admin-management.css}">
 
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="ux-page d-flex flex-column min-vh-100 bg-light"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -461,7 +461,7 @@
                                                   th:action="@{/admin/users/{id}/disable(id=${user.userId})}"
                                                   method="post"
                                                   style="display: inline;"
-                                                  onsubmit="return confirm('Are you sure you want to disable this user?')">
+                                                  data-confirm="Are you sure you want to disable this user?">
 
                                                 <!-- CSRF Token -->
                                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -479,7 +479,7 @@
                                                   th:action="@{/admin/users/{id}/enable(id=${user.userId})}"
                                                   method="post"
                                                   style="display: inline;"
-                                                  onsubmit="return confirm('Are you sure you want to enable this user?')">
+                                                  data-confirm="Are you sure you want to enable this user?">
 
                                                 <!-- CSRF Token -->
                                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>

@@ -504,7 +504,7 @@
 
 </style>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="ux-page d-flex flex-column min-vh-100"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <!------------------  Nav Bar ------------------------------->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -866,6 +866,7 @@
                         <!---------------- Cal Summary ------------------>
                         <div class="tax-calculation-summary mt-4">
 
+                            <p class="ux-summary">Estimated tax is the taxable amount multiplied by the applied rate. The total adds the estimated tax to the original amount.</p>
                             <h6 class="fw-bold mb-3">
                                 Calculation Summary
                             </h6>
@@ -1005,9 +1006,6 @@
 
 <!---------------- Footer -------------------------------->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
-<div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-<div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 
     <script>

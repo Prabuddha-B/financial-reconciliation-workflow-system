@@ -198,7 +198,7 @@
     </style>
 </head>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -416,7 +416,7 @@
 
                             <button type="submit"
                                     class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('Delete this notification?');"
+                                    data-confirm="Delete this notification?"
                                     title="Delete">
 
                                 <i class="bi bi-trash"></i>
@@ -453,8 +453,6 @@
 
     <!-- Footer -->
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 
 

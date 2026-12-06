@@ -21,7 +21,7 @@
         .mode-active { font-weight: 600; }
     </style>
 </head>
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <!-- Nav Bar -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -38,7 +38,7 @@
 
                         <h1 class="display-6 fw-bold mb-2">
                             Manual Entry
-                        </h1>
+                        </h1><p class="ux-guidance">Choose Add or Update first, then complete the fields for the selected record type.</p>
 
                         <p class="text-secondary fs-5 mb-0">
                             Create, search and update financial records directly within the system.
@@ -266,7 +266,7 @@
 
                             <div class="col-md-6">
                                 <label class="form-label">Created At</label>
-                                <input class="form-control" th:field="*{createdAt}" type="text" placeholder="YYYY-MM-DDTHH:mm:ss">
+                                <input class="form-control" th:field="*{createdAt}" type="datetime-local" step="1">
                             </div>
                         </div>
                     </div>
@@ -285,7 +285,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Created At</label>
-                                <input class="form-control" th:field="*{createdAt}" type="text" placeholder="YYYY-MM-DDTHH:mm:ss">
+                                <input class="form-control" th:field="*{createdAt}" type="datetime-local" step="1">
                             </div>
 
                             <div class="col-md-6">
@@ -416,8 +416,6 @@
 
     <!-- Footer -->
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

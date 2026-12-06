@@ -16,24 +16,39 @@
               #081b47 100%
       );
 
-      padding: 3rem;
-      border-radius: 0;
+      padding: clamp(1.25rem, 3vw, 2.5rem);
+      border-radius: 20px;
+      border: 1px solid #263b61;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, .15);
     }
 
     .audit-header-title{
       color:#fff;
-      font-size:3rem;
+      font-size:clamp(1.65rem, 3vw, 2.5rem);
       font-weight:700;
+      letter-spacing:-.035em;
+      line-height:1.2;
       margin:0;
     }
 
     .audit-header-subtitle{
       color:rgba(255,255,255,.85);
-      font-size:1.15rem;
+      font-size:1rem;
+      line-height:1.7;
+      max-width:65ch;
     }
 
     .audit-header .btn{
-      min-width:180px;
+      white-space:nowrap;
+      border-radius:10px;
+    }
+
+    .audit-header .d-flex > :first-child{
+      min-width:0;
+    }
+
+    .audit-header .d-flex > :last-child{
+      flex-shrink:0;
     }
 
     .audit-hero{
@@ -202,8 +217,22 @@
     ===================================================== */
 
     [data-bs-theme="dark"] .audit-stat-card{
-      background:#1f2937;
-      border-color:#374151;
+      background:#1e293b;
+      border-color:#334155;
+    }
+
+    [data-bs-theme="dark"] .audit-stat-number.text-success,
+    [data-bs-theme="dark"] .audit-success{
+      color:#6ee7b7 !important;
+    }
+
+    [data-bs-theme="dark"] .audit-stat-number.text-danger,
+    [data-bs-theme="dark"] .audit-danger{
+      color:#fda4af !important;
+    }
+
+    [data-bs-theme="dark"] .audit-primary{
+      color:#93c5fd;
     }
 
     [data-bs-theme="dark"] .audit-stat-label,
@@ -399,7 +428,7 @@
 
 </head>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
   <!-- Nav Bar -->
   <div th:replace="~{fragments/navbar :: navbar}"></div>

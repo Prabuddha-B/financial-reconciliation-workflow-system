@@ -186,7 +186,7 @@
 
 </style>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
   <!-------------------------- Nav Bar -------------------------------------->
   <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -212,7 +212,7 @@
 
         <h1 class="display-6 fw-bold mb-2">
           Workflow Status
-        </h1>
+        </h1><p class="ux-guidance">Review the submitted record and history before changing its state. Completed and rejected workflows remain read-only.</p>
 
         <p class="text-secondary fs-5 mb-3">
           Review workflow progress, perform state transitions, and track approval history with full audit visibility.
@@ -775,8 +775,6 @@
 
   <!------------------------- Footer -------------------------------->
   <div th:replace="~{fragments/footer :: footer}"></div>
-  <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-  <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

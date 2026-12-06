@@ -130,7 +130,7 @@
 
 </style>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
   <!--  Nav Bar-->
   <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -146,7 +146,7 @@
       <div>
         <h1 class="display-6 fw-bold mb-2">
           Workflow Approvals
-        </h1>
+        </h1><p class="ux-guidance">Open a workflow to review its record details, current state and the actions available to your role.</p>
 
         <p class="text-secondary fs-5 mb-1">
           Manage workflow records requiring review and approval.
@@ -275,7 +275,7 @@
 
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table data-state-filter="true" class="table table-hover align-middle mb-0">
 
             <!-------------------  Workflow Records Columns -------------------------------->
             <thead class="table-light text-uppercase small text-muted">
@@ -293,7 +293,7 @@
             <tbody>
 
               <!-------------------- REVIEWED workflows are highlighted ------------------------->
-              <tr th:each="workflow : ${workflows}" th:style="${workflow.currentState.name() == 'REVIEWED'} ? 'border-left: 4px solid #ffc107;' : ''">
+              <tr th:each="workflow : ${workflows}" th:attr="data-state=${workflow.currentState.name()}" th:style="${workflow.currentState.name() == 'REVIEWED'} ? 'border-left: 4px solid #ffc107;' : ''">
                 <td class="fw-semibold ps-3" th:text="${workflow.workflowId}"></td>
                 <td th:text="${workflow.sourceType}"></td>
                 <td class="text-nowrap" th:text="${workflow.sourceRecordId}"></td>
@@ -355,8 +355,6 @@
   </div>
   <!---------------------- Footer -------------------------->
   <div th:replace="~{fragments/footer :: footer}"></div>
-  <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-  <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

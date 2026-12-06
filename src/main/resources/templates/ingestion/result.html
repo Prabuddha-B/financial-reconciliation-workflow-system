@@ -6,7 +6,7 @@
 
 <head th:replace="~{fragments/header :: header('Preview Uploaded Data')}"></head>
 
-<body class="bg-light">
+<body class="ux-page bg-light"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <!-- ============  Navigation Bar =============== -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -20,7 +20,7 @@
             <div>
                 <h1 class="display-6 fw-bold mb-2">
                     Preview Uploaded Data
-                </h1>
+                </h1><p class="ux-guidance">Review the outcome and any validation issues below. Use the available filters to locate records that need attention.</p>
                 <p class="text-secondary fs-5 mb-0">
                     Review uploaded records before saving them to the system.
                 </p>
@@ -486,8 +486,6 @@
 
 <!----------------------- Footer --------------------------------------->
 <div th:replace="~{fragments/footer :: footer}"></div>
-<div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-<div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

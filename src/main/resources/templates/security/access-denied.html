@@ -6,7 +6,7 @@
 
 <head th:replace="~{fragments/header :: header('Access Denied')}"></head>
 
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="ux-page d-flex flex-column min-vh-100 bg-light"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -115,10 +115,6 @@
     </main>
 
     <div th:replace="~{fragments/footer :: footer}"></div>
-
-
-<div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-<div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 </body>
 
 </html>

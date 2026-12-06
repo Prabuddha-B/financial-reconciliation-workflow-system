@@ -784,19 +784,24 @@
             border-color:#334155;
         }
 
-        /* Separate the final dashboard content from the shared footer. */
-        body > .frwss-footer{
-            margin-top:2rem;
+        /* Keep card shadows and content clear of the footer's top border. */
+        .dashboard-main{
+            padding-bottom:clamp(2rem, 4vw, 3.5rem);
+        }
+
+        body > .frwss-footer > .container-fluid{
+            padding-inline:clamp(1rem, 3vw, 2.5rem);
         }
 
     </style>
 
 </head>
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <!--------------------- Nav Bar -------------------------->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
+    <main class="dashboard-main">
     <!--------------------- Hero Section ---------------------->
     <section class="dashboard-hero">
 
@@ -1196,12 +1201,12 @@
             <!-------------------- SYSTEM HEALTH --------------------->
             <div class="col-lg-5">
 
-                <div class="card health-card h-100">
+                <div class="card health-card h-100"><p class="ux-demo-note">Illustrative status values ? not live monitoring.</p>
 
                     <div class="card-body">
 
                         <h4 class="health-title">
-                            System Health
+                            System Health (demo)
                         </h4>
 
                         <p class="health-subtitle">
@@ -1292,7 +1297,7 @@
             <!-- RECENT ACTIVITY -->
             <div class="col-lg-7">
 
-                <div class="card activity-card h-100">
+                <div class="card activity-card h-100"><p class="ux-demo-note">Sample activity ? open Audit Logs for recorded system activity.</p>
 
                     <div class="card-body">
 
@@ -1301,7 +1306,7 @@
                             <div>
 
                                 <h4 class="health-title mb-1">
-                                    Recent Activity
+                                    Recent Activity (demo)
                                 </h4>
 
                                 <p class="health-subtitle mb-0">
@@ -1429,10 +1434,10 @@
 
     </div>
 
+    </main>
+
     <!-- Footer -->
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

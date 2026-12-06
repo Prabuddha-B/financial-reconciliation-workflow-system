@@ -315,9 +315,9 @@
 
 <body>
 
-<th:block th:fragment="navbar">
+<th:block th:fragment="navbar"><link rel="stylesheet" th:href="@{/css/common/interactions.css}"><script defer th:src="@{/js/interactions.js}"></script>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm border-bottom">
+    <nav class="navbar navbar-expand-lg frwss-nav">
 
         <div class="container-xl">
 
@@ -442,7 +442,7 @@
                     <!-- MESSAGES BUTTON WITH BADGE -->
                     <!-- ========================================== -->
                     <li class="nav-item position-relative me-2">
-                        <a class="nav-link" href="/messages/inbox" title="Messages">
+                        <a class="nav-link" href="/messages/inbox" title="Messages" aria-label="Messages">
                             <i class="bi bi-envelope fs-5"></i>
                             <span id="messageBadge"
                                   class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
@@ -456,7 +456,7 @@
                     <!-- NOTIFICATIONS BUTTON WITH BADGE -->
                     <!-- ========================================== -->
                     <li class="nav-item position-relative me-2">
-                        <a class="nav-link" href="/notifications" title="Notifications">
+                        <a class="nav-link" href="/notifications" title="Notifications" aria-label="Notifications">
                             <i class="bi bi-bell fs-5"></i>
                             <span id="notificationBadge"
                                   class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
@@ -470,7 +470,7 @@
                     <!-- COMPOSE MESSAGE BUTTON -->
                     <!-- ========================================== -->
                     <li class="nav-item me-2">
-                        <a class="nav-link" href="/messages/compose" title="Compose Message">
+                        <a class="nav-link" href="/messages/compose" title="Compose Message" aria-label="Compose Message">
                             <i class="bi bi-pencil-square fs-5"></i>
                         </a>
                     </li>
@@ -482,7 +482,7 @@
                         <button type="button"
                                 class="nav-link border-0 bg-transparent theme-toggle-btn"
                                 onclick="toggleFrwssTheme()"
-                                title="Toggle dark mode">
+                                title="Toggle dark mode" role="switch" aria-label="Dark mode" aria-checked="false">
                             <i class="bi bi-moon-stars-fill fs-5"></i>
                             <i class="bi bi-sun-fill fs-5"></i>
                         </button>

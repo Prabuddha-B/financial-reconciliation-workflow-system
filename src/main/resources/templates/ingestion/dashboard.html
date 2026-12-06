@@ -235,7 +235,7 @@
     }
 </style>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -248,7 +248,7 @@
             <div>
                 <h1 class="display-5 fw-bold mb-2">
                     Data Ingestion Dashboard
-                </h1>
+                </h1><p class="ux-guidance">Choose your entry method: upload a CSV or Excel file for multiple records, or enter an individual record manually.</p>
                 <div class="mb-3">
 
                 </div>
@@ -516,7 +516,5 @@
 
     <!----------------------- Footer ----------------------------------->
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 </body>
 </html>

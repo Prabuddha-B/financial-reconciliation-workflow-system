@@ -561,65 +561,10 @@
    DARK MODE FIX
    ============================================================ */
 
-    [data-bs-theme="dark"] .card-accent,
-    [data-bs-theme="dark"] .info-box {
-        background: var(--bs-body-bg);
-        border: 1px solid var(--bs-border-color);
-    }
-
-    [data-bs-theme="dark"] .card-header,
-    [data-bs-theme="dark"] .info-box .info-header {
-        background: var(--bs-body-bg);
-        border-color: var(--bs-border-color);
-    }
-
-    [data-bs-theme="dark"] .page-header h2,
-    [data-bs-theme="dark"] .card-header h3,
-    [data-bs-theme="dark"] .section-title,
-    [data-bs-theme="dark"] .form-label,
-    [data-bs-theme="dark"] .info-box .info-header h6,
-    [data-bs-theme="dark"] .info-box .info-text strong {
-        color: var(--bs-body-color);
-    }
-
-    [data-bs-theme="dark"] .text-muted,
-    [data-bs-theme="dark"] .info-box .info-text {
-        color: var(--bs-secondary-color) !important;
-    }
-
-    [data-bs-theme="dark"] .section-title,
-    [data-bs-theme="dark"] .form-footer,
-    [data-bs-theme="dark"] .info-box .info-item {
-        border-color: var(--bs-border-color);
-    }
-
-    [data-bs-theme="dark"] .form-control {
-        background: var(--bs-body-bg);
-        border-color: var(--bs-border-color);
-        color: var(--bs-body-color);
-    }
-
-    [data-bs-theme="dark"] .form-control::placeholder {
-        color: var(--bs-secondary-color);
-    }
-
-    [data-bs-theme="dark"] .btn-secondary-custom {
-        background: var(--bs-body-bg);
-        border-color: var(--bs-border-color);
-        color: var(--bs-body-color);
-    }
-
-    [data-bs-theme="dark"] .btn-secondary-custom:hover {
-        background: var(--bs-secondary-bg);
-        color: var(--bs-body-color);
-    }
-
-    [data-bs-theme="dark"] .info-note {
-        background: rgba(13, 110, 253, 0.15);
-    }
 </style>
+<link rel="stylesheet" th:href="@{/css/common/tax-configuration.css}">
 
-<body class="d-flex flex-column min-vh-100">
+<body class="ux-page tax-page d-flex flex-column min-vh-100"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 

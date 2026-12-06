@@ -214,7 +214,7 @@
   </style>
 </head>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
   <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -233,7 +233,7 @@
 
             <h1 class="module-title mb-0">
               Payment Reconciliation
-            </h1>
+            </h1><p class="ux-guidance">Simulation workspace: process an accounting record, inspect transaction outcomes, or reconcile payment differences.</p>
 
             <p class="module-subtitle mb-0">
               Monitor payment records and reconciliation outcomes

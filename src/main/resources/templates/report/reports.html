@@ -101,7 +101,7 @@
   </style>
 </head>
 
-<body>
+<body class="ux-page"><link rel="stylesheet" th:href="@{/css/common/workspace.css}"><script defer th:src="@{/js/workspace.js}"></script>
 
   <!-- Nav Bar -->
   <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -118,7 +118,7 @@
 
           <h1 class="reports-title">
             Reports & Exports
-          </h1>
+          </h1><p class="ux-guidance">Choose an export format and filters, then generate your report. Check the resulting record count before downloading.</p>
 
           <p class="reports-subtitle">
             Generate reconciliation reports, audit summaries and export operational data
@@ -174,7 +174,7 @@
 
               <!-- Report Type -->
               <div class="mb-3">
-                <label class="form-label fw-semibold">Report Type <span class="text-danger">*</span></label>
+                <label class="form-label fw-semibold">Export Format <span class="text-danger">*</span></label>
                 <select th:field="*{reportType}" class="form-select" required>
                   <option value="">-- Select Type --</option>
                   <option value="PDF">PDF</option>
@@ -369,8 +369,6 @@
 
   <!-- Footer -->
   <div th:replace="~{fragments/footer :: footer}"></div>
-  <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-  <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
 
 </body>
 </html>

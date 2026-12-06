@@ -1,0 +1,12 @@
+.frwss-dialog { width: min(440px, calc(100% - 2rem)); padding: 2rem; border: 1px solid var(--frwss-border); border-radius: 20px; background: var(--frwss-surface-2); color: var(--frwss-text-primary); box-shadow: 0 24px 80px #0006; }
+.frwss-dialog::backdrop { background: #020617b3; backdrop-filter: blur(5px); }
+.frwss-dialog h2 { font-size: 1.4rem; font-weight: 700; }
+.frwss-dialog p { color: var(--frwss-text-secondary); line-height: 1.7; overflow-wrap: anywhere; margin-top: 1rem; }
+.frwss-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.75rem; flex-wrap: wrap; }
+.frwss-dialog button { padding: .65rem 1.2rem; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--frwss-border); color: var(--frwss-text-secondary); background: transparent; }
+.frwss-dialog .dialog-accept { background: #2563eb; border-color: #2563eb; color: white; }
+.frwss-dialog.is-destructive .dialog-accept { background: #be123c; border-color: #be123c; }
+.frwss-dialog button:hover { filter: brightness(1.15); }
+.frwss-dialog button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+@keyframes dialog-enter { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .frwss-dialog[open] { animation: dialog-enter .2s ease-out; } }
