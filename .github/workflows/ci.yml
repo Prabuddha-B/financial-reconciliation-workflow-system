@@ -21,3 +21,6 @@ jobs:
         run: ./mvnw -B verify -Dspring.profiles.active=test
       - name: Build deployment image
         run: docker build -t frwss:ci .
+      - name: Validate production container against isolated PostgreSQL
+        timeout-minutes: 20
+        run: bash scripts/smoke-postgres.sh
