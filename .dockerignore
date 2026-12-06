@@ -1,0 +1,17 @@
+.git
+.idea
+.vscode
+target
+build
+.env
+.env.*
+**/.env
+**/.env.*
+**/application-local.*
+**/*.pem
+**/*.key
+**/*.jks
+**/*.p12
+test-data
+test-datasets
+README.md

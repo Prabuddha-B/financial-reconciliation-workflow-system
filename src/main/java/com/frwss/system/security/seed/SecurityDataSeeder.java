@@ -5,12 +5,14 @@ import com.frwss.system.repository.UserRepository;
 import com.frwss.system.security.model.Role;
 import com.frwss.system.security.repository.RoleRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Set;
 
 @Component
+@Profile("!prod")
 public class SecurityDataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;

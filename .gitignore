@@ -34,7 +34,13 @@ build/
 
 # Security: Database and Environment settings
 .env
-application.properties
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+*.pem
+*.key
 
 # Data: Large Mock Datasets
 *.csv

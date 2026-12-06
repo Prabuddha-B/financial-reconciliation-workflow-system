@@ -76,6 +76,22 @@ class RoleAccessIntegrationTest {
     }
 
     @Test
+    void auditor_cannotChangePaymentStatusThroughWebhook() throws Exception {
+        mockMvc.perform(post("/api/webhooks/payment")
+                        .with(user("auditor1").roles("AUDITOR"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void healthEndpoint_isPublic() throws Exception {
+        mockMvc.perform(get("/health"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("Should refuse an auditor who tries to run exact reconciliation")
     void auditor_runExactReconciliation_isForbidden() throws Exception {
         mockMvc.perform(post("/reconciliation/run-exact")

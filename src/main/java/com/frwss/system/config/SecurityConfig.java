@@ -4,6 +4,8 @@ import org.springframework.http.HttpMethod;
 import com.frwss.system.security.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -23,16 +25,21 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment) throws Exception {
+        if (environment.acceptsProfiles(Profiles.of("prod"))
+                && !environment.getProperty("security.enabled", Boolean.class, true)) {
+            throw new IllegalStateException("Production requires security.enabled=true");
+        }
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .requestMatchers("/ingestion/upload", "/ingestion/preview", "/ingestion/save",
                                 "/ingestion/manual/**", "/ingestion/bulk-upload", "/upload-csv")
                         .hasAnyRole("ENTRY_STAFF", "ADMIN")
                         // Actions that change money or reconciliation data: entry staff and admin only.
                         // Reading (GET) stays open to every logged-in user so auditors can still view.
-                        .requestMatchers(HttpMethod.POST, "/payment/**", "/reconciliation/**")
+                        .requestMatchers(HttpMethod.POST, "/payment/**", "/reconciliation/**", "/api/webhooks/**")
                         .hasAnyRole("ENTRY_STAFF", "ADMIN")
                         .requestMatchers("/audit/**").hasAnyRole("AUDITOR", "ADMIN")
                         .requestMatchers("/workflow/**")
