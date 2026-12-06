@@ -17,8 +17,6 @@ import com.frwss.system.security.model.Role;
 import com.frwss.system.security.repository.RoleRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.frwss.system.security.exception.DuplicateUsernameException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDateTime;
 import java.util.*;

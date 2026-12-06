@@ -1,7 +1,6 @@
 package com.frwss.system.integration;
 
 import com.frwss.system.dto.IngestionResult;
-import com.frwss.system.dto.ReceiptDto;
 import com.frwss.system.model.Receipt;
 import com.frwss.system.repository.ReceiptRepository;
 import com.frwss.system.service.IngestionService;
