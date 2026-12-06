@@ -107,8 +107,11 @@ def main():
         accounting += f"CI-A-{i},CI-SMOKE-{i},RECEIPT,100.00,2026-01-02,ci-smoke-admin\n"
     upload(client, "RECEIPT", receipts)
     upload(client, "ACCOUNTING", accounting)
-    client.post("/reconciliation/run-exact", {"_csrf": client.csrf("/reconciliation")}, expected=(302, 303))
-    print("Exact reconciliation submitted")
+    # The existing exact-reconciliation endpoint processes ten records per run.
+    csrf = client.csrf("/reconciliation")
+    for _ in range(10):
+        client.post("/reconciliation/run-exact", {"_csrf": csrf}, expected=(302, 303))
+    print("Ten exact reconciliation batches submitted")
     for kind, signature in (("PDF", b"%PDF"), ("EXCEL", b"PK")):
         client.post("/reports/generate", {"_csrf": client.csrf("/reports"), "reportType": kind})
         body, _ = client.request("GET", "/reports/download")
