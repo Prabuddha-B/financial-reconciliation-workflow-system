@@ -112,7 +112,7 @@
 .footer-team-dialog[open] { display: flex; flex-direction: column; }
 .footer-team-dialog::backdrop { background: #06080d94; backdrop-filter: blur(14px); }
 .footer-stage-container { flex: 1; min-height: 0; position: relative; }
-.footer-team-frame { width: 100%; height: 100%; display: block; border: 0; background: transparent; }
+.footer-team-frame { width: 100%; height: 100%; display: block; border: 0; background: transparent; color-scheme: light; }
 .footer-team-frame[hidden] { display: none; }
 #frwssTeamStatus { color: #cbd5e1; text-align: center; padding: 2rem; }
 .footer-open-bar { margin: 0; }
