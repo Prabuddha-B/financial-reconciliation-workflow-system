@@ -1,6 +1,6 @@
 # Financial Reconciliation and Workflow Support System (FRWSS)
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-2563eb)](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v2.0-2563eb)](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/releases/tag/v2.0)
 [![CI](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/demo-online-16a34a)](https://frwss-demo.onrender.com/)
 
@@ -20,13 +20,7 @@ Select **Try Interactive Demo** to enter without credentials. This public demons
 
 The application uses Render Free. An idle instance may require time to start on the first visit; no paid subscription is required within the free allowances.
 
-### Screenshots from the live release
-
-| Sign-in and interactive demo | Cinematic team presentation |
-|---|---|
-| <img src="https://github.com/user-attachments/assets/ff691307-6d58-49d3-8b67-23c0f4ff3d98" alt="Live FRWSS sign-in page" width="400"> | <img src="https://github.com/user-attachments/assets/22f2c760-c8af-4866-9796-10e23f0823b9" alt="Live FRWSS About team modal" width="400"> |
-
-Additional views and the evaluator walkthrough are available in the [Wiki](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/wiki).
+The [Wiki](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/wiki) provides the project overview and evaluator walkthrough.
 
 ---
 
@@ -384,7 +378,7 @@ Local development uploads are limited to **20 MB** per file. Production uses a *
 
 ## Release and maintenance policy
 
-The final capstone release is **v1.0.0**. Feature development is frozen for academic assessment. Critical defect or security corrections may be delivered through reviewed patch releases such as v1.0.1. No real financial transaction integration is in scope. See [RELEASE_POLICY.md](RELEASE_POLICY.md) and [SECURITY.md](SECURITY.md).
+The final capstone release is **v2.0**. Feature development is frozen for academic assessment. Critical defect or security corrections may be delivered through reviewed patch releases such as v2.0.1. No real financial transaction integration is in scope. See [RELEASE_POLICY.md](RELEASE_POLICY.md) and [SECURITY.md](SECURITY.md).
 
 ---
 

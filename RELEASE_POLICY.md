@@ -2,7 +2,7 @@
 
 ## Final capstone baseline
 
-- Release: v1.0.0 (final academic milestone).
+- Release: v2.0 (final academic milestone).
 - Default branch: main.
 - Deployed application revision: bb69e9d5e6b9c92d916e1e3f9665e697309734a0.
 - Live demonstration: https://frwss-demo.onrender.com/

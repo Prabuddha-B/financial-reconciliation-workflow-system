@@ -2,7 +2,7 @@
 
 ## Supported release
 
-The final academic release v1.0.0 is maintained for critical security corrections during evaluation.
+The final academic release v2.0 is maintained for critical security corrections during evaluation.
 
 ## Demo and data safety
 
