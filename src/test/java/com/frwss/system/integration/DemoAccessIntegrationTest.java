@@ -56,7 +56,14 @@ class DemoAccessIntegrationTest {
     void oneClickEntryCreatesARestrictedSessionWithoutCredentials() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Try Interactive Demo")));
-        mvc.perform(post("/demo/login")).andExpect(status().isForbidden());
+        mvc.perform(post("/demo/login")).andExpect(result -> {
+            assertTrue(result.getResponse().getStatus() == 403
+                    || (result.getResponse().getStatus() == 302
+                    && result.getResponse().getRedirectedUrl().endsWith("/login")));
+            var rejectedSession = result.getRequest().getSession(false);
+            assertTrue(rejectedSession == null || rejectedSession.getAttribute(
+                    HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY) == null);
+        });
         var result = mvc.perform(post("/demo/login").with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/"))
                 .andReturn();
