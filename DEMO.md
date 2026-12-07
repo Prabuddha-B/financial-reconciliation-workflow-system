@@ -13,6 +13,8 @@ The feature is off by default. Production startup refuses demo provisioning unle
 
 Visitors use the **Try Interactive Demo** button. The dedicated account's generated BCrypt password is never displayed or embedded in the login page. Guest sessions expire after 15 idle minutes, with a maximum of five concurrent sessions. Evaluator accounts continue to use normal username/password authentication and their existing roles.
 
+Guest pages do not automatically poll notification badges, so an unattended browser does not continuously consume hosting resources or extend the demo session.
+
 ## Guest permissions
 
 The guest may browse financial, reconciliation, payment, report, workflow, tax, audit and aggregate administration screens; upload and save at most 200 synthetic rows in a 256 KB file; add manual records; run reconciliation; submit records into workflows; simulate payment actions; and generate reports. Bulk uploads, updates to existing records, workflow approval/verification, audit acknowledgements, direct webhook/REST mutations, messaging writes, account switching and user/security/tax administration are reserved for existing evaluator roles. These restrictions are enforced by a method-and-path allowlist on the server, independently from the UI.

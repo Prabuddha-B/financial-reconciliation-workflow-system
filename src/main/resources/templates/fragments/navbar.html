@@ -631,7 +631,9 @@
 
     <!-- Instead of inline scripts, include the fragment -->
     <div th:replace="~{fragments/scripts :: badgeStyles}"></div>
-    <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
+    <th:block th:if="${userRole != 'DEMO'}">
+        <div th:replace="~{fragments/scripts :: badgeScripts}"></div>
+    </th:block>
 
 </th:block>
 </body>
