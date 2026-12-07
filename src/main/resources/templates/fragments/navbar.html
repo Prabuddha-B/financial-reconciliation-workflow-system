@@ -382,11 +382,8 @@
                     </li>
 
                     <!-- Administrator Dropdown -->
-                    <li class="nav-item" th:if="${userRole == 'DEMO'}">
-                        <a class="nav-link fw-semibold" th:href="@{/admin/dashboard}">Administration Overview</a>
-                    </li>
                     <li class="nav-item dropdown"
-                        th:if="${userRole == 'ADMIN'}">
+                        th:if="${userRole == 'ADMIN' or userRole == 'DEMO'}">
 
                         <a class="nav-link dropdown-toggle fw-semibold"
                            href="#"
@@ -395,7 +392,7 @@
                            aria-expanded="false">
 
                             <i class="bi bi-gear-fill me-1"></i>
-                            Administrator
+                            <span th:text="${userRole == 'DEMO' ? 'Administration' : 'Administrator'}">Administrator</span>
 
                         </a>
 
