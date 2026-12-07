@@ -120,6 +120,22 @@ class DemoAccessIntegrationTest {
     }
 
     @Test
+    void browserTabBrandIsAvailableBeforeAndAfterLogin() throws Exception {
+        mvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/frwss-mark.svg")));
+        mvc.perform(get("/").with(user("demo").roles("DEMO")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/frwss-mark.svg")));
+        mvc.perform(get("/admin/dashboard").with(user("demo").roles("DEMO")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/frwss-mark.svg")));
+        mvc.perform(get("/images/frwss-mark.svg"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<svg")));
+    }
+
+    @Test
     void teamFooterAndPresentationAreAvailableToDemoUsers() throws Exception {
         mvc.perform(get("/admin/dashboard").with(user("demo").roles("DEMO")))
                 .andExpect(status().isOk())
