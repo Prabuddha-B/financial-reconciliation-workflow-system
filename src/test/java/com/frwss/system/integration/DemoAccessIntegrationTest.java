@@ -120,6 +120,23 @@ class DemoAccessIntegrationTest {
     }
 
     @Test
+    void teamFooterAndPresentationAreAvailableToDemoUsers() throws Exception {
+        mvc.perform(get("/admin/dashboard").with(user("demo").roles("DEMO")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Meet the Team")))
+                .andExpect(content().string(containsString("frwssTeamDialog")))
+                .andExpect(content().string(containsString("/images/team/about-stage.txt")))
+                .andExpect(content().string(containsString("View GitHub Repository")));
+        mvc.perform(get("/images/team/about-stage.txt"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("About FRWSS")))
+                .andExpect(content().string(containsString("NAVINDU RAJAMANTHRI")));
+        mvc.perform(get("/js/team-footer.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("showModal")));
+    }
+
+    @Test
     void guestUploadsAreBoundedAndSampleDataIsAvailable() throws Exception {
         mvc.perform(get("/demo-samples/receipts.csv").with(user("demo").roles("DEMO")))
                 .andExpect(status().isOk());
