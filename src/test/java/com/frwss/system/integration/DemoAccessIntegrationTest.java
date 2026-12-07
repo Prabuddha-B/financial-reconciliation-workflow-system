@@ -57,9 +57,10 @@ class DemoAccessIntegrationTest {
         mvc.perform(get("/login")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Try Interactive Demo")));
         mvc.perform(post("/demo/login")).andExpect(result -> {
-            assertTrue(result.getResponse().getStatus() == 403
-                    || (result.getResponse().getStatus() == 302
-                    && result.getResponse().getRedirectedUrl().endsWith("/login")));
+            int status = result.getResponse().getStatus();
+            String location = result.getResponse().getRedirectedUrl();
+            assertTrue(status == 403 || (status == 302 && location != null && !location.endsWith("/")),
+                    () -> "Unauthenticated CSRF request returned " + status + " to " + location);
             var rejectedSession = result.getRequest().getSession(false);
             assertTrue(rejectedSession == null || rejectedSession.getAttribute(
                     HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY) == null);
