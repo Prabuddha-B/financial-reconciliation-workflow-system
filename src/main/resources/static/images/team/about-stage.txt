@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About FRWSS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              cyan: '#22D3EE',
+              blue: '#2563EB',
+              dark: '#06080D',
+              card: '#0D111A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background-color: #06080D;
+      color: #F4F6F9;
+      overflow: hidden;
+    }
+
+    /* Ambient Studio Radial Glow (#22D3EE -> #2563EB) */
+    .ambient-backdrop {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(34, 211, 238, 0.09) 0%, rgba(37, 99, 235, 0.04) 36%, transparent 68%),
+        radial-gradient(circle at 18% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 45%),
+        #06080D;
+    }
+
+    /* Glass Pill Styling */
+    .glass-pill {
+      background: rgba(15, 20, 32, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Dynamic Blue Gradient & Glow (#22D3EE to #2563EB) */
+    .blue-gradient-bg {
+      background: linear-gradient(135deg, #22D3EE 0%, #2563EB 100%);
+    }
+
+    .blue-gradient-bg:hover {
+      background: linear-gradient(135deg, #38E1FA 0%, #3B82F6 100%);
+    }
+
+    .blue-glow {
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35), 0 0 40px rgba(37, 99, 235, 0.25);
+    }
+
+    /* 3D Perspective Stage */
+    .stage-perspective {
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+
+    /* Orbiting Cyan-to-Blue Glow Beam around the active center card */
+    @property --glow-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes orbitBlueGlow {
+      from { --glow-angle: 0deg; }
+      to { --glow-angle: 360deg; }
+    }
+
+    .cine-card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      padding: 2.5px;
+      background: conic-gradient(
+        from var(--glow-angle),
+        transparent 0%,
+        transparent 64%,
+        rgba(37, 99, 235, 0.45) 78%,
+        #2563EB 88%,
+        #22D3EE 95%,
+        #93C5FD 98%,
+        transparent 100%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 35;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .cine-card.is-center::before {
+      opacity: 1;
+      animation: orbitBlueGlow 5s linear infinite;
+    }
+
+    /* Base transition for cinematic cards with natural spring physics */
+    .cine-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 310px;
+      height: 440px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background-color: #0D111A;
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      transition: 
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
+      will-change: transform, filter, opacity;
+      touch-action: pan-y;
+    }
+
+    @media (min-width: 640px) {
+      .cine-card {
+        width: 350px;
+        height: 490px;
+      }
+    }
+
+    /* Full-bleed grayscale portrait & subtle bottom vignette */
+    .card-portrait {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.06);
+      pointer-events: none;
+      -webkit-user-drag: none;
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cine-card.is-center:hover .card-portrait {
+      transform: scale(1.03);
+    }
+
+    .card-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 8, 13, 0.22) 0%,
+        rgba(6, 8, 13, 0.02) 42%,
+        rgba(6, 8, 13, 0.74) 76%,
+        rgba(6, 8, 13, 0.96) 100%
+      );
+      pointer-events: none;
+    }
+
+    .dark-badge {
+      background: rgba(13, 17, 26, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Role Badge ("Dev" -> "Developer" on hover) */
+    .role-badge .role-full {
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: bottom;
+      transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+
+    .role-badge:hover .role-full {
+      max-width: 65px;
+      opacity: 1;
+    }
+
+    /* Bottom-right LinkedIn -> Mouse-following Arrow swap (Center Card only) */
+    .social-action-btn .linkedin-icon,
+    .social-action-btn .hover-arrow-icon {
+      position: absolute;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .social-action-btn .hover-arrow-icon {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    .cine-card.is-center:hover .social-action-btn .linkedin-icon {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    .cine-card.is-center:hover .social-action-btn .hover-arrow-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Center Hero Card: Sharp, elevated, luminous blue/cyan glow */
+    .cine-card.is-center {
+      z-index: 30;
+      opacity: 1;
+      filter: blur(0px) brightness(1);
+      transform: translate(-50%, -50%) translateZ(40px) scale(1);
+      border-color: rgba(34, 211, 238, 0.35);
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.95), 0 0 38px rgba(37, 99, 235, 0.24);
+      pointer-events: auto;
+      cursor: grab;
+    }
+
+    .cine-card.is-center:active {
+      cursor: grabbing;
+    }
+
+    /* Left Corner Card: Pushed back in 3D space & softly blurred */
+    .cine-card.is-left {
+      z-index: 20;
+      opacity: 0.65;
+      filter: blur(4.5px) brightness(0.58);
+      transform: translate(calc(-50% - 210px), -48%) translateZ(-120px) rotateY(14deg) scale(0.84);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* Side Left Hover: Unblur & Brighten clearly so user knows it brings card to center */
+    .cine-card.is-left:hover {
+      z-index: 26;
+      opacity: 1;
+      filter: blur(0px) brightness(1.12);
+      border-color: rgba(34, 211, 238, 0.75);
+      box-shadow: 0 22px 55px -10px rgba(0, 0, 0, 0.9), 0 0 30px rgba(34, 211, 238, 0.35), 0 0 50px rgba(37, 99, 235, 0.25);
+      transform: translate(calc(-50% - 190px), -49%) translateZ(-55px) rotateY(9deg) scale(0.89);
+    }
+
+    /* Right Corner Card: Pushed back in 3D space & softly blurred */
+    .cine-card.is-right {
+      z-index: 20;
+      opacity: 0.65;
+      filter: blur(4.5px) brightness(0.58);
+      transform: translate(calc(-50% + 210px), -48%) translateZ(-120px) rotateY(-14deg) scale(0.84);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* Side Right Hover: Unblur & Brighten clearly so user knows it brings card to center */
+    .cine-card.is-right:hover {
+      z-index: 26;
+      opacity: 1;
+      filter: blur(0px) brightness(1.12);
+      border-color: rgba(34, 211, 238, 0.75);
+      box-shadow: 0 22px 55px -10px rgba(0, 0, 0, 0.9), 0 0 30px rgba(34, 211, 238, 0.35), 0 0 50px rgba(37, 99, 235, 0.25);
+      transform: translate(calc(-50% + 190px), -49%) translateZ(-55px) rotateY(-9deg) scale(0.89);
+    }
+
+    /* Back Card (4th Mentor tucked behind center) */
+    .cine-card.is-back {
+      z-index: 10;
+      opacity: 0;
+      filter: blur(12px) brightness(0.35);
+      transform: translate(-50%, -50%) translateZ(-260px) scale(0.72);
+      pointer-events: none;
+    }
+
+    /* Mobile responsive corner offsets */
+    @media (max-width: 639px) {
+      .cine-card.is-left {
+        transform: translate(calc(-50% - 125px), -48%) translateZ(-130px) rotateY(16deg) scale(0.8);
+      }
+      .cine-card.is-left:hover {
+        transform: translate(calc(-50% - 115px), -49%) translateZ(-75px) rotateY(11deg) scale(0.85);
+      }
+      .cine-card.is-right {
+        transform: translate(calc(-50% + 125px), -48%) translateZ(-130px) rotateY(-16deg) scale(0.8);
+      }
+      .cine-card.is-right:hover {
+        transform: translate(calc(-50% + 115px), -49%) translateZ(-75px) rotateY(-11deg) scale(0.85);
+      }
+    }
+
+    /* Closed / Initial State before clicking "About" */
+    .stage-closed {
+      pointer-events: none;
+    }
+
+    .stage-closed .cine-card {
+      opacity: 0 !important;
+      filter: blur(20px) !important;
+      transform: translate(-50%, -35%) translateZ(-200px) scale(0.7) !important;
+      pointer-events: none !important;
+    }
+
+    /* Hide < > arrows completely when stage is closed / cards unavailable */
+    .nav-arrow {
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .stage-closed .nav-arrow {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.75);
+    }
+
+    /* Subtle helper hint fade */
+    .stage-closed .stage-hint {
+      opacity: 0 !important;
+      transform: translateY(8px);
+    }
+    @media (max-height: 680px) {
+      .stage-perspective { height: min(74vh, 550px) !important; }
+      .cine-card { width: min(350px, 54vh, 82vw); height: min(490px, 66vh); }
+      #aboutTriggerWrapper { margin-bottom: 0 !important; }
+      #aboutTriggerWrapper.-translate-y-4 { transform: none; }
+    }
+    @media (max-width: 430px) {
+      .cine-card { width: min(310px, 74vw); }
+      .stage-hint { padding-inline: 2rem; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="ambient-backdrop min-h-screen w-full flex flex-col items-center justify-center relative">
+
+  <!-- Main Interactive Stage -->
+  <main id="cinematicStage" class="stage-closed relative w-full h-screen flex flex-col items-center justify-center overflow-hidden">
+
+    <!-- Center "About" Trigger Pill (Always clickable even when stage is closed) -->
+    <div id="aboutTriggerWrapper" class="relative z-50 pointer-events-auto transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]">
+      <button
+        id="aboutBtn"
+        onclick="window.parent.postMessage('frwss-team-close', '*')"
+        class="group glass-pill hover:border-brand-cyan/70 px-6 py-2.5 rounded-full flex items-center gap-2.5 text-sm font-medium tracking-wide text-white shadow-2xl transition-all duration-300 cursor-pointer active:scale-95"
+      >
+        <span class="w-2 h-2 rounded-full blue-gradient-bg animate-pulse"></span>
+        <span>About FRWSS</span>
+        <svg id="aboutChevron" class="w-4 h-4 text-brand-cyan transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 3D Perspective Card Arena -->
+    <div class="stage-perspective relative w-full max-w-5xl h-[510px] sm:h-[550px] flex items-center justify-center">
+
+      <!-- Card 1: PRABUDDHA BANDARA -->
+      <article onclick="handleCardClick(0, event)" class="cine-card p-5 sm:p-6 flex flex-col justify-between">
+        <img
+          src="https://raw.githubusercontent.com/Prabuddha-B/black/main/1.jpg"
+          onerror="this.src='https://placehold.co/700x980/0D111A/22D3EE?text=PRABUDDHA+BANDARA'"
+          alt="PRABUDDHA BANDARA"
+          draggable="false"
+          class="card-portrait"
+        />
+        <div class="card-vignette"></div>
+
+        <!-- Top Pills: Role ("Dev" -> "Developer") & GitHub Link -->
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="role-badge dark-badge hover:border-brand-cyan/50 px-3.5 py-1.5 rounded-full text-xs font-medium text-white tracking-wide cursor-default transition-colors">
+            Dev<span class="role-full">eloper</span>
+          </span>
+          <a
+            href="https://github.com/Prabuddha-B"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(0, event);"
+            aria-label="PRABUDDHA BANDARA GitHub"
+            class="dark-badge hover:border-brand-cyan/60 px-3 py-1.5 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 transition-transform duration-200 hover:scale-105 cursor-pointer"
+          >
+            <span>Git</span>
+            <svg class="w-3.5 h-3.5 text-brand-cyan" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Bottom Info (ALL CAPS 1st Name & 2nd Name) & LinkedIn / Cursor-Tracking Arrow -->
+        <div class="relative z-10 flex items-end justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-[26px] font-bold text-white uppercase tracking-wide leading-tight">
+              PRABUDDHA
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300/90 mt-1 font-medium uppercase tracking-wider">
+              BANDARA
+            </p>
+          </div>
+          <a
+            href="https://www.linkedin.com/in/prabuddhabandara"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(0, event);"
+            aria-label="PRABUDDHA BANDARA LinkedIn"
+            class="social-action-btn relative w-11 h-11 rounded-full blue-gradient-bg text-white flex items-center justify-center blue-glow shrink-0 transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <svg class="linkedin-icon w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+            <svg class="hover-arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 2: NAVINDU RAJAMANTHRI -->
+      <article onclick="handleCardClick(1, event)" class="cine-card p-5 sm:p-6 flex flex-col justify-between">
+        <img
+          src="https://raw.githubusercontent.com/Prabuddha-B/black/main/2.jpg"
+          onerror="this.src='https://placehold.co/700x980/0D111A/22D3EE?text=NAVINDU+RAJAMANTHRI'"
+          alt="NAVINDU RAJAMANTHRI"
+          draggable="false"
+          class="card-portrait"
+        />
+        <div class="card-vignette"></div>
+
+        <!-- Top Pills: Role ("Dev" -> "Developer") & GitHub Link -->
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="role-badge dark-badge hover:border-brand-cyan/50 px-3.5 py-1.5 rounded-full text-xs font-medium text-white tracking-wide cursor-default transition-colors">
+            Dev<span class="role-full">eloper</span>
+          </span>
+          <a
+            href="https://github.com/n-rajamanthri"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(1, event);"
+            aria-label="NAVINDU RAJAMANTHRI GitHub"
+            class="dark-badge hover:border-brand-cyan/60 px-3 py-1.5 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 transition-transform duration-200 hover:scale-105 cursor-pointer"
+          >
+            <span>Git</span>
+            <svg class="w-3.5 h-3.5 text-brand-cyan" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Bottom Info (ALL CAPS 1st Name & 2nd Name) & LinkedIn / Cursor-Tracking Arrow -->
+        <div class="relative z-10 flex items-end justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-[26px] font-bold text-white uppercase tracking-wide leading-tight">
+              NAVINDU
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300/90 mt-1 font-medium uppercase tracking-wider">
+              RAJAMANTHRI
+            </p>
+          </div>
+          <a
+            href="https://www.linkedin.com/in/navindu-rajamanthri-039834249"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(1, event);"
+            aria-label="NAVINDU RAJAMANTHRI LinkedIn"
+            class="social-action-btn relative w-11 h-11 rounded-full blue-gradient-bg text-white flex items-center justify-center blue-glow shrink-0 transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <svg class="linkedin-icon w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+            <svg class="hover-arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 3: NIKHILA ERANDA -->
+      <article onclick="handleCardClick(2, event)" class="cine-card p-5 sm:p-6 flex flex-col justify-between">
+        <img
+          src="https://raw.githubusercontent.com/Prabuddha-B/black/main/3.jpg"
+          onerror="this.src='https://placehold.co/700x980/0D111A/22D3EE?text=NIKHILA+ERANDA'"
+          alt="NIKHILA ERANDA"
+          draggable="false"
+          class="card-portrait"
+        />
+        <div class="card-vignette"></div>
+
+        <!-- Top Pills: Role ("Dev" -> "Developer") & GitHub Link -->
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="role-badge dark-badge hover:border-brand-cyan/50 px-3.5 py-1.5 rounded-full text-xs font-medium text-white tracking-wide cursor-default transition-colors">
+            Dev<span class="role-full">eloper</span>
+          </span>
+          <a
+            href="https://github.com/NikhilaEranda123"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(2, event);"
+            aria-label="NIKHILA ERANDA GitHub"
+            class="dark-badge hover:border-brand-cyan/60 px-3 py-1.5 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 transition-transform duration-200 hover:scale-105 cursor-pointer"
+          >
+            <span>Git</span>
+            <svg class="w-3.5 h-3.5 text-brand-cyan" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Bottom Info (ALL CAPS 1st Name & 2nd Name) & LinkedIn / Cursor-Tracking Arrow -->
+        <div class="relative z-10 flex items-end justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-[26px] font-bold text-white uppercase tracking-wide leading-tight">
+              NIKHILA
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300/90 mt-1 font-medium uppercase tracking-wider">
+              ERANDA
+            </p>
+          </div>
+          <a
+            href="https://www.linkedin.com/in/nikhila-eranda-520748244"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(2, event);"
+            aria-label="NIKHILA ERANDA LinkedIn"
+            class="social-action-btn relative w-11 h-11 rounded-full blue-gradient-bg text-white flex items-center justify-center blue-glow shrink-0 transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <svg class="linkedin-icon w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+            <svg class="hover-arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 4: SANDARU RUVISHAN -->
+      <article onclick="handleCardClick(3, event)" class="cine-card p-5 sm:p-6 flex flex-col justify-between">
+        <img
+          src="https://raw.githubusercontent.com/Prabuddha-B/black/main/4.jpg"
+          onerror="this.src='https://placehold.co/700x980/0D111A/22D3EE?text=SANDARU+RUVISHAN'"
+          alt="SANDARU RUVISHAN"
+          draggable="false"
+          class="card-portrait"
+        />
+        <div class="card-vignette"></div>
+
+        <!-- Top Pills: Role ("Dev" -> "Developer") & GitHub Link -->
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="role-badge dark-badge hover:border-brand-cyan/50 px-3.5 py-1.5 rounded-full text-xs font-medium text-white tracking-wide cursor-default transition-colors">
+            Dev<span class="role-full">eloper</span>
+          </span>
+          <a
+            href="https://github.com/ruvish990"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(3, event);"
+            aria-label="SANDARU RUVISHAN GitHub"
+            class="dark-badge hover:border-brand-cyan/60 px-3 py-1.5 rounded-full text-xs font-semibold text-white flex items-center gap-1.5 transition-transform duration-200 hover:scale-105 cursor-pointer"
+          >
+            <span>Git</span>
+            <svg class="w-3.5 h-3.5 text-brand-cyan" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Bottom Info (ALL CAPS 1st Name & 2nd Name) & LinkedIn / Cursor-Tracking Arrow -->
+        <div class="relative z-10 flex items-end justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-[26px] font-bold text-white uppercase tracking-wide leading-tight">
+              SANDARU
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300/90 mt-1 font-medium uppercase tracking-wider">
+              RUVISHAN
+            </p>
+          </div>
+          <a
+            href="https://www.linkedin.com/in/sandaru-ruvishan-37a064345"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleExternalLinkClick(3, event);"
+            aria-label="SANDARU RUVISHAN LinkedIn"
+            class="social-action-btn relative w-11 h-11 rounded-full blue-gradient-bg text-white flex items-center justify-center blue-glow shrink-0 transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            <svg class="linkedin-icon w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+            <svg class="hover-arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Subtle Gesture Hint (Revealed when open) -->
+    <p class="stage-hint text-xs text-zinc-400 tracking-wide transition-all duration-500 mt-1">
+      Hover &amp; click side cards to bring them to center, or scroll &amp; drag
+    </p>
+
+    <!-- Minimal Floating Left / Right Controls (Hidden until "About" is clicked) -->
+    <button id="prevBtn" onclick="prevSlide()" aria-label="Previous" class="nav-arrow absolute left-3 sm:left-8 z-40 w-11 h-11 rounded-full glass-pill hover:border-brand-cyan text-white hover:text-brand-cyan flex items-center justify-center cursor-pointer active:scale-95">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <button id="nextBtn" onclick="nextSlide()" aria-label="Next" class="nav-arrow absolute right-3 sm:right-8 z-40 w-11 h-11 rounded-full blue-gradient-bg text-white flex items-center justify-center blue-glow cursor-pointer active:scale-95">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+
+  </main>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.cine-card'));
+    const stage = document.getElementById('cinematicStage');
+    const triggerWrapper = document.getElementById('aboutTriggerWrapper');
+    const aboutChevron = document.getElementById('aboutChevron');
+
+    let isOpen = false;
+    let activeIndex = 1;
+    const total = cards.length;
+    let autoFlipTimer = null;
+
+    // 4-Second Auto-Flip Timer (resets cleanly whenever the user interacts)
+    function startAutoFlip() {
+      stopAutoFlip();
+      if (!isOpen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      autoFlipTimer = setInterval(() => {
+        if (isOpen && !isPointerDown) {
+          activeIndex = (activeIndex + 1) % total;
+          renderCinematicPositions();
+        }
+      }, 4000);
+    }
+
+    function stopAutoFlip() {
+      if (autoFlipTimer) {
+        clearInterval(autoFlipTimer);
+        autoFlipTimer = null;
+      }
+    }
+
+    // Assigns center, left-corner blur, right-corner blur, and back states
+    function renderCinematicPositions() {
+      const leftIndex = (activeIndex - 1 + total) % total;
+      const rightIndex = (activeIndex + 1) % total;
+
+      cards.forEach((card, idx) => {
+        card.classList.remove('is-center', 'is-left', 'is-right', 'is-back');
+
+        if (idx === activeIndex) {
+          card.classList.add('is-center');
+        } else if (idx === leftIndex) {
+          card.classList.add('is-left');
+        } else if (idx === rightIndex) {
+          card.classList.add('is-right');
+        } else {
+          card.classList.add('is-back');
+        }
+      });
+    }
+
+    // Opens or closes the cinematic stage when clicking the center "About" button
+    function toggleCinematicStage() {
+      isOpen = !isOpen;
+      if (isOpen) {
+        triggerWrapper.classList.add('-translate-y-4', 'mb-2');
+        aboutChevron.classList.add('rotate-180');
+        stage.classList.remove('stage-closed');
+        renderCinematicPositions();
+        startAutoFlip();
+      } else {
+        stopAutoFlip();
+        triggerWrapper.classList.remove('-translate-y-4', 'mb-2');
+        aboutChevron.classList.remove('rotate-180');
+        stage.classList.add('stage-closed');
+      }
+    }
+
+    function nextSlide() {
+      if (!isOpen) return;
+      activeIndex = (activeIndex + 1) % total;
+      renderCinematicPositions();
+      startAutoFlip();
+    }
+
+    function prevSlide() {
+      if (!isOpen) return;
+      activeIndex = (activeIndex - 1 + total) % total;
+      renderCinematicPositions();
+      startAutoFlip();
+    }
+
+    // Clicking or tapping either side corner card brings it smoothly into the center
+    let wasDragged = false;
+    function handleCardClick(idx, e) {
+      if (!isOpen || wasDragged) return;
+      if (idx !== activeIndex) {
+        if (e) e.stopPropagation();
+        activeIndex = idx;
+        renderCinematicPositions();
+        startAutoFlip();
+      }
+    }
+
+    // If user clicks a badge/link on a blurred side card, bring that card to center first instead of opening external link accidentally
+    function handleExternalLinkClick(idx, e) {
+      e.stopPropagation();
+      if (!isOpen) {
+        e.preventDefault();
+        return;
+      }
+      if (idx !== activeIndex) {
+        e.preventDefault();
+        activeIndex = idx;
+        renderCinematicPositions();
+        startAutoFlip();
+      }
+    }
+
+    // Natural Momentum Mouse Wheel / Trackpad Scroll
+    let wheelAccumulator = 0;
+    let wheelResetTimer = null;
+    let wheelCooldown = false;
+
+    window.addEventListener('wheel', (e) => {
+      if (!isOpen) return;
+      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      wheelAccumulator += delta;
+
+      clearTimeout(wheelResetTimer);
+      wheelResetTimer = setTimeout(() => {
+        wheelAccumulator = 0;
+      }, 180);
+
+      if (!wheelCooldown && Math.abs(wheelAccumulator) >= 45) {
+        wheelCooldown = true;
+        if (wheelAccumulator > 0) nextSlide();
+        else prevSlide();
+        wheelAccumulator = 0;
+        setTimeout(() => {
+          wheelCooldown = false;
+        }, 420);
+      }
+    }, { passive: true });
+
+    // Light, Non-Sticky Swipe/Drag Physics + Instant Touch/Click Side-Card Focus
+    let pointerStartX = 0;
+    let pointerLastX = 0;
+    let pointerLastTime = 0;
+    let dragVelocity = 0;
+    let isPointerDown = false;
+    let draggedCard = null;
+    let pressedSideCardIdx = -1;
+
+    function resetDragState() {
+      if (draggedCard) {
+        draggedCard.style.transition = '';
+        draggedCard.style.transform = '';
+        draggedCard = null;
+      }
+      isPointerDown = false;
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!isOpen || e.target.closest('button')) return;
+      const pressedCard = e.target.closest('.cine-card');
+      isPointerDown = true;
+      wasDragged = false;
+      pointerStartX = e.clientX;
+      pointerLastX = e.clientX;
+      pointerLastTime = performance.now();
+      dragVelocity = 0;
+      pressedSideCardIdx = -1;
+      stopAutoFlip();
+
+      if (pressedCard) {
+        const cardIdx = cards.indexOf(pressedCard);
+        if (pressedCard.classList.contains('is-center')) {
+          draggedCard = pressedCard;
+          draggedCard.style.transition = 'transform 0.08s ease-out';
+        } else if (cardIdx !== -1 && (pressedCard.classList.contains('is-left') || pressedCard.classList.contains('is-right'))) {
+          draggedCard = null;
+          pressedSideCardIdx = cardIdx;
+        }
+      } else {
+        draggedCard = null;
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isPointerDown || !isOpen) return;
+      if (e.pointerType === 'mouse' && e.buttons === 0) {
+        resetDragState();
+        renderCinematicPositions();
+        startAutoFlip();
+        return;
+      }
+
+      const now = performance.now();
+      const dt = Math.max(now - pointerLastTime, 1);
+      dragVelocity = (e.clientX - pointerLastX) / dt;
+      pointerLastX = e.clientX;
+      pointerLastTime = now;
+
+      const dx = e.clientX - pointerStartX;
+      if (Math.abs(dx) > 10) {
+        wasDragged = true;
+      }
+
+      if (draggedCard && Math.abs(dx) > 6) {
+        const cappedX = Math.max(-48, Math.min(48, dx * 0.22));
+        const tiltY = Math.max(-8, Math.min(8, dx * 0.025));
+        draggedCard.style.transform = `translate(calc(-50% + ${cappedX}px), -50%) translateZ(40px) rotateY(${tiltY}deg) scale(1)`;
+      }
+    });
+
+    function finishPointerGesture(e) {
+      if (!isPointerDown || !isOpen) return;
+      const diff = pointerStartX - e.clientX;
+      const velocity = dragVelocity;
+      const targetSideIdx = pressedSideCardIdx;
+      pressedSideCardIdx = -1;
+      resetDragState();
+
+      if (Math.abs(diff) > 48 || Math.abs(velocity) > 0.55) {
+        if (diff > 0 || velocity < -0.55) nextSlide();
+        else prevSlide();
+      } else if (!wasDragged && targetSideIdx !== -1 && targetSideIdx !== activeIndex) {
+        // Direct click/tap on left or right card brings it smoothly into center
+        activeIndex = targetSideIdx;
+        renderCinematicPositions();
+        startAutoFlip();
+      } else {
+        renderCinematicPositions();
+        startAutoFlip();
+      }
+
+      setTimeout(() => { wasDragged = false; }, 60);
+    }
+
+    window.addEventListener('pointerup', finishPointerGesture);
+    window.addEventListener('pointercancel', finishPointerGesture);
+    window.addEventListener('blur', () => {
+      resetDragState();
+      if (isOpen) {
+        renderCinematicPositions();
+        startAutoFlip();
+      }
+    });
+
+    // Keyboard arrow support
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape') { e.preventDefault(); window.parent.postMessage('frwss-team-close', '*'); }
+    });
+
+    // Cursor-tracking directional arrow inside the bottom-right LinkedIn button on center card hover
+    cards.forEach((card) => {
+      const actionBtn = card.querySelector('.social-action-btn');
+      const arrowIcon = card.querySelector('.hover-arrow-icon');
+      if (!actionBtn || !arrowIcon) return;
+
+      card.addEventListener('mousemove', (e) => {
+        if (!card.classList.contains('is-center')) return;
+        const rect = actionBtn.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const angleDeg = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+        arrowIcon.style.transform = `scale(1) rotate(${angleDeg.toFixed(1)}deg)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        arrowIcon.style.transform = '';
+      });
+    });
+
+    // Pre-calculate positions on load
+    window.addEventListener('DOMContentLoaded', () => {
+      toggleCinematicStage();
+    });
+  </script>
+</body>
+</html>

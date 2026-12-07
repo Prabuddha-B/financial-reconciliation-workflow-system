@@ -28,7 +28,7 @@ public final class DemoAccessPolicy {
             get("/reports"), get("/reports/download"), post("/reports/generate"),
             get("/tax"), post("/tax/estimate"),
             get("/audit/logs"), get("/audit/verify-detailed"),
-            get("/admin/dashboard"),
+            get("/admin/dashboard"), get("/admin/users"), get("/admin/tax-configurations"),
             get("/messages/inbox"), get("/messages/sent"), get("/messages/view/{id}"),
             get("/messages/api/**"), get("/notifications"), get("/notifications/api/**")
     );

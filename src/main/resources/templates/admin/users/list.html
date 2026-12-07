@@ -47,6 +47,7 @@
             </div>
 
 
+            <div th:if="${userRole == 'DEMO'}" class="alert alert-info mb-4" role="status"><i class="bi bi-lock-fill me-2"></i><strong>Administrator settings &mdash; View only</strong><div>Only authorized administrators can make changes.</div></div>
             <!------------------------ PAGE HEADER ------------------------------>
             <div class="page-header mb-4">
 
@@ -62,7 +63,8 @@
                         </p>
                     </div>
 
-                    <a th:href="@{/admin/users/create}"
+                    <button th:if="${userRole == 'DEMO'}" class="btn btn-outline-secondary" type="button" disabled>Add User</button>
+                    <a th:if="${userRole != 'DEMO'}" th:href="@{/admin/users/create}"
                        class="btn-add-user">
                         <i class="bi bi-person-plus-fill"></i>
                         Add User
@@ -340,7 +342,7 @@
             </div>
 
             <!-------------------- BULK ACTIONS BAR ------------------------------>
-            <div id="bulkActionsWrapper" class="bulk-actions-wrapper">
+            <div th:if="${userRole != 'DEMO'}" id="bulkActionsWrapper" class="bulk-actions-wrapper">
                 <div class="bulk-actions-bar">
                     <div class="bulk-info">
                         <i class="bi bi-check2-square"></i>
@@ -377,7 +379,7 @@
                                 <thead>
                                 <tr>
                                     <th width="36">
-                                        <input class="form-check-input" type="checkbox" id="selectAll" onchange="toggleAll()">
+                                        <input class="form-check-input" type="checkbox" id="selectAll" th:disabled="${userRole == 'DEMO'}" onchange="toggleAll()">
                                     </th>
                                     <th>User</th>
                                     <th>Role</th>
@@ -394,7 +396,7 @@
                                     <!-------------- Checkbox -------------->
                                     <td>
                                         <input class="form-check-input user-checkbox" type="checkbox"
-                                               th:value="${user.userId}" onchange="updateSelection()">
+                                               th:value="${user.userId}" th:disabled="${userRole == 'DEMO'}" onchange="updateSelection()">
                                     </td>
 
                                     <!---------------- User ---------------------->
@@ -430,7 +432,13 @@
 
                                     <!------------------ Actions ------------------->
                                     <td>
-                                        <div class="action-group">
+                                        <div th:if="${userRole == 'DEMO'}" class="action-group">
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Edit</button>
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Reset Password</button>
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Reset PIN</button>
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" disabled th:text="${user.enabled ? 'Disable' : 'Enable'}">Disable</button>
+                                        </div>
+                                        <div th:if="${userRole != 'DEMO'}" class="action-group">
 
                                             <!-- Edit -->
                                             <a class="btn-action btn-edit"
@@ -524,7 +532,7 @@
 
 
     <!----------------------- CONFIRMATION MODAL ---------------------------->
-    <div class="modal fade" id="bulkConfirmModal" tabindex="-1" aria-hidden="true">
+    <div th:if="${userRole != 'DEMO'}" class="modal fade" id="bulkConfirmModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -545,7 +553,7 @@
     <div th:replace="~{fragments/footer :: footer}"></div>
 
     <!-- JAVASCRIPT-->
-    <script th:inline="javascript">
+    <script th:if="${userRole != 'DEMO'}" th:inline="javascript">
         // ============================================================
         // Bulk Selection
         // ============================================================

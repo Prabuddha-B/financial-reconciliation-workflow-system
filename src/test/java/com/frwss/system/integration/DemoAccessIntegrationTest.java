@@ -17,6 +17,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -78,7 +79,13 @@ class DemoAccessIntegrationTest {
         mvc.perform(get("/").session(session)).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Demo environment:")));
         mvc.perform(get("/admin/dashboard").session(session)).andExpect(status().isOk());
-        mvc.perform(get("/admin/users").session(session)).andExpect(status().isForbidden());
+        for (String path : new String[]{"/admin/users", "/admin/tax-configurations"}) {
+            mvc.perform(get(path).session(session)).andExpect(status().isOk())
+                    .andExpect(content().string(containsString("View only")))
+                    .andExpect(content().string(not(containsString("href=\"" + path + "/create"))));
+        }
+        mvc.perform(get("/admin/dashboard").session(session))
+                .andExpect(content().string(containsString("View users and roles")));
     }
 
     @Test
@@ -86,10 +93,10 @@ class DemoAccessIntegrationTest {
         for (String path : new String[]{"/ingestion/upload", "/reconciliation", "/workflow/approvals", "/audit/logs", "/reports", "/tax", "/payment/dashboard"}) {
             mvc.perform(get(path).with(user("demo").roles("DEMO"))).andExpect(status().isOk());
         }
-        for (String path : new String[]{"/admin/users", "/admin/users/1/reset-password/form", "/security/switch-account", "/security/verify-pin", "/messages/compose"}) {
+        for (String path : new String[]{"/admin/users/create", "/admin/users/1/edit", "/admin/users/1/reset-pin", "/admin/tax-configurations/create", "/admin/tax-configurations/1/edit", "/admin/users/1/reset-password/form", "/security/switch-account", "/security/verify-pin", "/messages/compose"}) {
             mvc.perform(get(path).with(user("demo").roles("DEMO"))).andExpect(status().isForbidden());
         }
-        for (String path : new String[]{"/admin/users/1/disable", "/audit/acknowledge-break", "/api/webhooks/payment", "/api/workflows", "/messages/send", "/ingestion/bulk-upload", "/ingestion/manual/update", "/workflow/1/transition"}) {
+        for (String path : new String[]{"/admin/users/create", "/admin/users/1/edit", "/admin/users/bulk/enable", "/admin/tax-configurations/create", "/admin/tax-configurations/1/edit", "/admin/tax-configurations/1/activate", "/admin/tax-configurations/1/deactivate", "/admin/users/1/disable", "/audit/acknowledge-break", "/api/webhooks/payment", "/api/workflows", "/messages/send", "/ingestion/bulk-upload", "/ingestion/manual/update", "/workflow/1/transition"}) {
             mvc.perform(post(path).with(user("demo").roles("DEMO")).with(csrf()))
                     .andExpect(status().isForbidden());
         }
@@ -98,8 +105,35 @@ class DemoAccessIntegrationTest {
         mvc.perform(post("/payment/api/process").with(user("demo").roles("DEMO")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/admin/users").with(user("demo").roles("DEMO", "ADMIN")))
+        mvc.perform(get("/admin/users/1/edit").with(user("demo").roles("DEMO", "ADMIN")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void administratorsKeepTheirExistingManagementControls() throws Exception {
+        for (String path : new String[]{"/admin/users", "/admin/tax-configurations"}) {
+            mvc.perform(get(path).with(user("admin").roles("ADMIN")))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(not(containsString("View only"))))
+                    .andExpect(content().string(containsString("href=\"" + path + "/create")));
+        }
+    }
+
+    @Test
+    void teamFooterAndPresentationAreAvailableToDemoUsers() throws Exception {
+        mvc.perform(get("/admin/dashboard").with(user("demo").roles("DEMO")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Meet the Team")))
+                .andExpect(content().string(containsString("frwssTeamDialog")))
+                .andExpect(content().string(containsString("/images/team/about-stage.txt")))
+                .andExpect(content().string(containsString("View GitHub Repository")));
+        mvc.perform(get("/images/team/about-stage.txt"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("About FRWSS")))
+                .andExpect(content().string(containsString("NAVINDU RAJAMANTHRI")));
+        mvc.perform(get("/js/team-footer.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("showModal")));
     }
 
     @Test

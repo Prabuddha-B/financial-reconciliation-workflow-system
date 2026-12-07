@@ -104,7 +104,12 @@ def verify_demo():
         raise AssertionError("Demo indicator not present")
     guest.request("GET", "/audit/logs")
     guest.request("GET", "/admin/dashboard")
-    guest.request("GET", "/admin/users", expected=(403,))
+    for path in ("/admin/users", "/admin/tax-configurations"):
+        page, _ = guest.request("GET", path)
+        if b"View only" not in page:
+            raise AssertionError(f"Read-only indicator missing on {path}")
+        guest.request("GET", path + "/create", expected=(403,))
+        guest.post(path + "/create", {"_csrf": guest.csrf(path)}, expected=(403,))
     guest.request("POST", "/api/webhooks/payment", "{}", "application/json", expected=(403,),
                   extra_headers={"X-CSRF-TOKEN": guest.csrf("/")})
     print("Demo one-click login, audit viewing and protected-route denial verified")

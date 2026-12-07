@@ -176,3 +176,20 @@
 .login-card #password::-ms-reveal {
     display: none;
 }
+
+/* Keep the demo entry and login feedback within the desktop viewport budget. */
+.login-demo { margin-top: 1rem; padding-top: .85rem; }
+@media (min-width: 801px) {
+    .login-shell { padding-block: clamp(.65rem, 1.6vh, 1.5rem); row-gap: clamp(.6rem, 1.4vh, 1.25rem); }
+    .login-card { padding: clamp(1rem, 2.25vh, 2rem); }
+    .login-card-icon { width: 2.6rem; height: 2.6rem; margin-bottom: .55rem; }
+    .login-card h2 { margin-bottom: .35rem; }
+    .login-intro { margin-bottom: .75rem; }
+    .login-card .alert { padding-block: .5rem; margin-bottom: .75rem !important; }
+    .login-card form > .mb-3, .login-card form > .mb-4 { margin-bottom: .75rem !important; }
+    .login-card .form-label { margin-bottom: .25rem; }
+    .login-card .input-group-text, .login-card .form-control, .login-card .password-btn { min-height: 2.65rem; }
+    .login-card .btn-login { min-height: 2.75rem; }
+    .login-demo { margin-top: .85rem; padding-top: .7rem; }
+    .login-footer { padding-top: .5rem; }
+}

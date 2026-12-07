@@ -1,33 +1,43 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <body>
+<footer th:fragment="footer" class="frwss-footer mt-auto">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <div class="container-fluid footer-layout">
+        <small class="footer-brand">&copy; 2026 <strong>FRWSS</strong></small>
 
-<footer th:fragment="footer"
-        class="frwss-footer border-top py-3 mt-auto">
-<link rel="stylesheet" th:href="@{/css/common/footer.css}">
+        <button type="button" class="footer-team-trigger" id="frwssTeamTrigger"
+                aria-haspopup="dialog" aria-controls="frwssTeamDialog">
+            <span class="footer-avatars" aria-hidden="true">
+                <img src="https://raw.githubusercontent.com/Prabuddha-B/black/main/2.jpg" alt="" loading="lazy" decoding="async">
+                <img src="https://raw.githubusercontent.com/Prabuddha-B/black/main/1.jpg" alt="" loading="lazy" decoding="async">
+                <img src="https://raw.githubusercontent.com/Prabuddha-B/black/main/3.jpg" alt="" loading="lazy" decoding="async">
+                <img src="https://raw.githubusercontent.com/Prabuddha-B/black/main/4.jpg" alt="" loading="lazy" decoding="async">
+            </span>
+            <span>Meet the Team <span class="footer-team-arrow" aria-hidden="true">&rarr;</span></span>
+        </button>
 
-    <div class="container-fluid">
-
-        <div class="row align-items-center gy-2">
-
-            <div class="col-md-6 text-center text-md-start">
-                <small class="footer-brand">
-                    © 2026 <strong>FRWSS</strong>
-                </small>
-            </div>
-
-            <div class="col-md-6 text-center text-md-end">
-                <small class="footer-system-name">
-                    Financial Reconciliation & Workflow Support System
-                </small>
-            </div>
-
-        </div>
-
+        <a class="footer-github" href="https://github.com/Prabuddha-B/financial-reconciliation-workflow-system"
+           target="_blank" rel="noopener noreferrer" title="View GitHub Repository" aria-label="View GitHub Repository">
+            <i class="bi bi-github" aria-hidden="true"></i>
+        </a>
     </div>
 
+    <dialog id="frwssTeamDialog" class="footer-team-dialog" aria-labelledby="frwssTeamTitle">
+        <header class="footer-modal-header">
+            <h2 id="frwssTeamTitle">About FRWSS</h2>
+            <button class="footer-modal-close" id="frwssTeamClose" type="button" aria-label="Close About FRWSS" autofocus>
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="footer-stage-container">
+            <p id="frwssTeamStatus" role="status">Loading team presentation...</p>
+            <iframe id="frwssTeamFrame" class="footer-team-frame" title="FRWSS development team presentation"
+                    sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+                    th:attr="data-source=@{/images/team/about-stage.txt}" hidden></iframe>
+        </div>
+    </dialog>
+    <script defer th:src="@{/js/team-footer.js}"></script>
 </footer>
-
 </body>
 </html>
