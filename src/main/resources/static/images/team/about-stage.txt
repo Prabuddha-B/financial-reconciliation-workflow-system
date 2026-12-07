@@ -46,6 +46,7 @@
             height: 100vh;
             width: 100vw;
             background-color: transparent;
+            color-scheme: light;
             color: #F4F6F9;
         }
 
