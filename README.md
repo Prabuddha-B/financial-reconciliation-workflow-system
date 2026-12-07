@@ -1,5 +1,9 @@
 # Financial Reconciliation and Workflow Support System (FRWSS)
 
+[![Release](https://img.shields.io/badge/release-v1.0.0-2563eb)](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/releases/tag/v1.0.0)
+[![CI](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-online-16a34a)](https://frwss-demo.onrender.com/)
+
 A centralized, enterprise-style reconciliation and workflow management platform developed as a final-year undergraduate capstone project for **CSC3213 – Project in Computer Science I**, University of Peradeniya (Group A).
 
 FRWSS ingests financial records from several sources, automatically reconciles them, routes exceptions through a review and approval workflow, and keeps a tamper-evident audit trail of everything that happens.
@@ -8,22 +12,42 @@ FRWSS ingests financial records from several sources, automatically reconciles t
 >
 > This system does **not** process real financial transactions. The payment module uses a **simulated** gateway for demonstration only. FRWSS is a reconciliation and workflow support platform, not a payment system.
 
+## Live demonstration
+
+**[Open FRWSS](https://frwss-demo.onrender.com/)** · [Project Wiki](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/wiki) · [Deployment guide](DEPLOYMENT.md) · [Demo access guide](DEMO.md)
+
+Select **Try Interactive Demo** to enter without credentials. This public demonstration uses an isolated synthetic Neon PostgreSQL database; do not upload personal, confidential or real financial data. The guest may explore application modules, including read-only administration views. Evaluators can use the academic test accounts documented below.
+
+The application uses Render Free. An idle instance may require time to start on the first visit; no paid subscription is required within the free allowances.
+
+### Screenshots from the live release
+
+| Sign-in and interactive demo | Cinematic team presentation |
+|---|---|
+| <img src="https://github.com/user-attachments/assets/ff691307-6d58-49d3-8b67-23c0f4ff3d98" alt="Live FRWSS sign-in page" width="400"> | <img src="https://github.com/user-attachments/assets/22f2c760-c8af-4866-9796-10e23f0823b9" alt="Live FRWSS About team modal" width="400"> |
+
+Additional views and the evaluator walkthrough are available in the [Wiki](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/wiki).
+
 ---
 
 ## Table of Contents
 
-1. [What the system does](#what-the-system-does)
-2. [Features](#features)
-3. [Technology stack](#technology-stack)
-4. [Getting started](#getting-started)
-5. [User roles and access](#user-roles-and-access)
-6. [Using the system](#using-the-system)
-7. [Project structure](#project-structure)
-8. [Testing](#testing)
-9. [Configuration reference](#configuration-reference)
-10. [Known limitations](#known-limitations)
-11. [Contributors](#contributors)
-12. [Academic context and license](#academic-context-and-license)
+1. [Live demonstration](#live-demonstration)
+2. [What the system does](#what-the-system-does)
+3. [Features](#features)
+4. [Technology stack](#technology-stack)
+5. [Architecture](#architecture)
+6. [Getting started](#getting-started)
+7. [User roles and access](#user-roles-and-access)
+8. [Using the system](#using-the-system)
+9. [Project structure](#project-structure)
+10. [Testing](#testing)
+11. [Release verification](#release-verification)
+12. [Configuration reference](#configuration-reference)
+13. [Known limitations](#known-limitations)
+14. [Release and maintenance policy](#release-and-maintenance-policy)
+15. [Contributors](#contributors)
+16. [Academic context and license](#academic-context-and-license)
 
 ---
 
@@ -112,7 +136,7 @@ FRWSS automates that check:
 
 | Layer | Technology |
 |---|---|
-| Language | Java 17 |
+| Language | Java 21 |
 | Framework | Spring Boot, Spring MVC, Spring Data JPA (Hibernate), Spring Security |
 | Frontend | Thymeleaf, Bootstrap 5, HTML5, CSS3, JavaScript |
 | Database | PostgreSQL (developed against a hosted Neon instance; any PostgreSQL works) |
@@ -124,11 +148,26 @@ FRWSS automates that check:
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser / Thymeleaf UI] --> S[Spring Security]
+    S --> C[MVC controllers and REST endpoints]
+    C --> L[Domain services]
+    L --> R[JPA repositories]
+    R --> D[(Neon PostgreSQL)]
+    L --> A[Hash-chained audit service]
+    A --> R
+```
+
+The Dockerized Java 21 application is deployed on Render. The public demo connects only to its isolated synthetic Neon branch; CI runs against separate H2 and PostgreSQL databases.
+
 ## Getting started
 
 ### Prerequisites
 
-- **JDK 17** (`java -version` should report 17 or higher)
+- **JDK 21** (`java -version` should report 21 or higher)
 - A **PostgreSQL** database (local install or a hosted one such as Neon) that you can connect to
 - Git
 - No separate Maven install is needed; use the included wrapper (`./mvnw`, or `mvnw.cmd` on Windows)
@@ -136,13 +175,13 @@ FRWSS automates that check:
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd CSC3213_20_Group_A
+git clone https://github.com/Prabuddha-B/financial-reconciliation-workflow-system.git
+cd financial-reconciliation-workflow-system
 ```
 
 ### 2. Create the database
 
-Create an empty PostgreSQL database (for example `frwss`). Tables are created automatically on first start (`spring.jpa.hibernate.ddl-auto=update`).
+Create an empty PostgreSQL database (for example `frwss`). For local development, tables are created on first start. The production profile instead validates the existing schema and disables automatic SQL initialization; never point development settings at live data.
 
 ### 3. Set the environment variables
 
@@ -184,7 +223,7 @@ Open **http://localhost:8080**. You will be redirected to the login page.
 
 ### 5. Log In
 
-On first start the system seeds four demo accounts:
+The development/test setup provides the following **academic evaluator accounts**. The deployed demo also preserves its evaluator accounts. These intentionally public test credentials are not production secrets:
  
 | Username | Password | Role |
 |---|---|---|
@@ -193,7 +232,7 @@ On first start the system seeds four demo accounts:
 | `auditor` | `auditor123` | Auditor |
 | `approver` | `approver123` | Approver |
 
-> These are demo credentials for academic use. Change or remove them before any real deployment.
+> These credentials are for synthetic academic evaluation only. Never reuse these passwords in another system. Use **Try Interactive Demo** for general exploration. The production profile does not seed these accounts automatically.
 
 ### Building a JAR (optional)
 
@@ -214,8 +253,9 @@ java -jar target/*.jar
 | **Entry staff** | Upload files, save ingested data, manual entry |
 | **Auditor** | Audit log viewer and chain verification, workflow pages |
 | **Approver** | Workflow approvals, workflow pages |
+| **Demo** | Explore synthetic modules and read-only user/tax administration; restricted writes and no protected approvals |
  
-All other pages (reconciliation, messaging, notifications, payments, tax estimation, reports) require any logged-in user.
+Other modules require authentication and are subject to role and operation-specific authorization. The public demo uses an explicit server-side operation allowlist and expires after 15 idle minutes. See [DEMO.md](DEMO.md).
  
 ---
 
@@ -283,18 +323,18 @@ All code lives under the package namespace `com.frwss.system`, and new modules s
 
 ---
 
-# Testing
+## Testing
 
 Run the full suite:
 
 ```bash
-./mvnw test
+./mvnw -B verify -Dspring.profiles.active=test
 ```
 
 Run specific test classes:
 
 ```bash
-./mvnw test -Dtest=ReconciliationServiceTest,AuditServiceTest
+./mvnw test -Dspring.profiles.active=test -Dtest=ReconciliationServiceTest,AuditServiceTest
 ```
 
 The suite covers:
@@ -304,9 +344,15 @@ The suite covers:
 - **Models and DTOs:** validation and entity behavior
 - **Security:** security context adapter
 - **Integration tests:** ingestion, tax configuration, workflow (using an in-memory H2 database via `src/test/resources/application-test.properties`)
-Unit tests use JUnit 5 and Mockito and follow an Arrange / Act / Assert layout. See `SPRINT_4_TESTING_PLAN.md` for the testing approach.
+Unit tests use JUnit 5 and Mockito and follow an Arrange / Act / Assert layout.
 
 ---
+
+## Release verification
+
+GitHub Actions verifies Maven builds and tests using Java 21 with isolated H2, builds the Docker deployment image, and runs integration smoke checks against an isolated PostgreSQL database. See the [CI workflow](.github/workflows/ci.yml) and [latest results](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/actions/workflows/ci.yml).
+
+**Live-release code:** [bb69e9d](https://github.com/Prabuddha-B/financial-reconciliation-workflow-system/commit/bb69e9d5e6b9c92d916e1e3f9665e697309734a0). The final documentation release preserves the deployed application code.
 
 ## Configuration reference
 
@@ -324,7 +370,7 @@ Beyond the three required database variables, these optional environment variabl
 | `WORKFLOW_TIMEOUT_MINUTES` | `30` | Workflow timeout setting |
 | `LOG_LEVEL` | `INFO` | Application log level |
  
-Uploads are limited to **20 MB** per file.
+Local development uploads are limited to **20 MB** per file. Production uses a **5 MB** per-file limit; demo uploads have tighter limits (256 KB and 200 rows).
 
 ---
 
@@ -336,13 +382,9 @@ Uploads are limited to **20 MB** per file.
 - Demo accounts and passwords are seeded for academic use only.
 - Designed for small to moderate data volumes, not production-scale reconciliation.
 
-## Future enhancements
- 
-- AI-assisted anomaly detection
-- Fuzzy reference matching
-- Advanced reconciliation analytics and dashboard visualizations
-- Integration with a real payment provider
-- Docker deployment
+## Release and maintenance policy
+
+The final capstone release is **v1.0.0**. Feature development is frozen for academic assessment. Critical defect or security corrections may be delivered through reviewed patch releases such as v1.0.1. No real financial transaction integration is in scope. See [RELEASE_POLICY.md](RELEASE_POLICY.md) and [SECURITY.md](SECURITY.md).
 
 ---
 
