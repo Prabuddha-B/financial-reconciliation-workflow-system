@@ -140,13 +140,16 @@ class DemoAccessIntegrationTest {
         mvc.perform(get("/admin/dashboard").with(user("demo").roles("DEMO")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Meet the Team")))
+                .andExpect(content().string(containsString("Close the Team")))
                 .andExpect(content().string(containsString("frwssTeamDialog")))
                 .andExpect(content().string(containsString("/images/team/about-stage.txt")))
                 .andExpect(content().string(containsString("View GitHub Repository")));
         mvc.perform(get("/images/team/about-stage.txt"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("About FRWSS")))
-                .andExpect(content().string(containsString("NAVINDU RAJAMANTHRI")));
+                .andExpect(content().string(containsString("NAVINDU RAJAMANTHRI")))
+                .andExpect(content().string(containsString("frwss-team-active")))
+                .andExpect(content().string(not(containsString("Example"))));
         mvc.perform(get("/js/team-footer.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("showModal")));
