@@ -369,7 +369,7 @@
 
                     <!-- Audit Logs -->
                     <li class="nav-item"
-                        th:if="${userRole == 'ADMIN' or userRole == 'AUDITOR'}">
+                        th:if="${userRole == 'ADMIN' or userRole == 'AUDITOR' or userRole == 'DEMO'}">
 
                         <a class="nav-link fw-semibold"
                            th:href="@{/audit/logs}">
@@ -382,6 +382,9 @@
                     </li>
 
                     <!-- Administrator Dropdown -->
+                    <li class="nav-item" th:if="${userRole == 'DEMO'}">
+                        <a class="nav-link fw-semibold" th:href="@{/admin/dashboard}">Administration Overview</a>
+                    </li>
                     <li class="nav-item dropdown"
                         th:if="${userRole == 'ADMIN'}">
 
@@ -572,7 +575,7 @@
                             <li><hr class="dropdown-divider"></li>
 
                             <!-- Switch Account -->
-                            <li>
+                            <li th:if="${userRole != 'DEMO'}">
                                 <a class="dropdown-item"
                                    th:href="@{/security/switch-account}">
                                     <i class="bi bi-arrow-left-right me-2"></i>
@@ -610,6 +613,9 @@
         </div>
 
     </nav>
+    <div th:if="${userRole == 'DEMO'}" class="alert alert-info rounded-0 mb-0 py-2 text-center" role="status">
+        <strong>Demo environment:</strong> Synthetic records only. Workflow approvals and account administration are reserved for evaluator roles.
+    </div>
 
     <!-- ========================================== -->
     <!-- DARK MODE (CSS + toggle script) -->

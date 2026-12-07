@@ -92,6 +92,14 @@ class RoleAccessIntegrationTest {
     }
 
     @Test
+    void demoRoleIsDisabledInOrdinaryEnvironments() throws Exception {
+        mockMvc.perform(get("/").with(user("demo").roles("DEMO")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/demo/login").with(csrf()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("Should refuse an auditor who tries to run exact reconciliation")
     void auditor_runExactReconciliation_isForbidden() throws Exception {
         mockMvc.perform(post("/reconciliation/run-exact")

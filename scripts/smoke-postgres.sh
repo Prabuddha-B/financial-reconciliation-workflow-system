@@ -42,8 +42,11 @@ sql() {
 start_app() {
   local profile=$1
   local cpu=$2
+  local demo_enabled=false
+  if [[ "$profile" == prod ]]; then demo_enabled=true; fi
   docker run -d --name "$app" --network "$network" --memory=512m --memory-swap=512m --cpus="$cpu" \
     -p 127.0.0.1::8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE="$profile" -e SECURITY_ENABLED=true \
+    -e FRWSS_DEMO_ENABLED="$demo_enabled" -e FRWSS_DEMO_EXPECTED_DB_HOST=postgres \
     -e DB_URL=jdbc:postgresql://postgres:5432/frwss_ci \
     -e DB_USERNAME=frwss_ci -e DB_PASSWORD="$db_password" frwss:ci >/dev/null
   export SMOKE_HTTP_PORT
@@ -90,9 +93,14 @@ before_users=$(sql -c 'SELECT count(*) FROM users')
 # Exercise the actual production profile with the Render Free resource envelope.
 start_app prod 0.1
 [[ "$(schema_hash)" == "$before_schema" ]]
-[[ "$(sql -c 'SELECT count(*) FROM users')" == "$before_users" ]]
+for attempt in {1..30}; do
+  if [[ "$(sql -c "SELECT count(*) FROM users WHERE username='demo'")" == 1 ]]; then break; fi
+  sleep 2
+done
+[[ "$(sql -c 'SELECT count(*) FROM users')" == "$((before_users+1))" ]]
 [[ "$(sql -c "SELECT count(*) FROM users WHERE username='ci-smoke-admin'")" == 1 ]]
-echo 'Production startup preserved schema and account state.'
+[[ "$(sql -c "SELECT count(*) FROM users u JOIN user_roles ur USING(user_id) JOIN roles r USING(role_id) WHERE u.username='demo' AND r.name='ROLE_DEMO'")" == 1 ]]
+echo 'Production startup preserved schema and evaluator accounts; provisioned one demo identity.'
 
 SMOKE_USERNAME=ci-smoke-admin SMOKE_PASSWORD="$app_password" python3 scripts/smoke_http.py
 [[ "$(sql -c "SELECT count(*) FROM receipts WHERE reference_no LIKE 'CI-SMOKE-%'")" == 100 ]]
@@ -116,6 +124,7 @@ measure_memory
 docker rm -f "$app" >/dev/null
 start_app prod 0.1
 [[ "$(schema_hash)" == "$before_schema" ]]
+[[ "$(sql -c "SELECT count(*) FROM users WHERE username='demo'")" == 1 ]]
 [[ "$(sql -c "SELECT count(*) FROM receipts WHERE reference_no LIKE 'CI-SMOKE-%'")" == 100 ]]
 [[ "$(sql -c "SELECT count(*) FROM reconciliation_results WHERE status='EXACT'")" == 100 ]]
 [[ "$(sql -c 'SELECT count(*) FROM audit_logs')" == "$audit_count" ]]

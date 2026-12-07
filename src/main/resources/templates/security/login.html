@@ -104,6 +104,15 @@
                             </button>
 
                         </form>
+                        <div th:if="${demoEnabled}" class="mt-4 pt-3 border-top">
+                            <form th:action="@{/demo/login}" method="post">
+                                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button class="btn btn-outline-primary w-100" type="submit">
+                                    <i class="bi bi-play-circle me-2" aria-hidden="true"></i>Try Interactive Demo
+                                </button>
+                            </form>
+                            <p class="small text-secondary text-center mt-2 mb-0">Explore synthetic records and simulated workflows. No credentials required.</p>
+                        </div>
         </section>
 
         <footer class="login-footer"><span>FRWSS &middot; Version 1.0</span><span>Group A &middot; 2026</span></footer>

@@ -94,11 +94,28 @@ def verify_audit(client):
     print("Audit chain verified")
 
 
+def verify_demo():
+    guest = Client()
+    _, location = guest.post("/demo/login", {"_csrf": guest.csrf("/login")}, expected=(302, 303))
+    if not location or "/login" in location:
+        raise AssertionError("Demo login did not succeed")
+    dashboard, _ = guest.request("GET", "/")
+    if b"Demo environment:" not in dashboard:
+        raise AssertionError("Demo indicator not present")
+    guest.request("GET", "/audit/logs")
+    guest.request("GET", "/admin/dashboard")
+    guest.request("GET", "/admin/users", expected=(403,))
+    guest.request("POST", "/api/webhooks/payment", "{}", "application/json", expected=(403,),
+                  extra_headers={"X-CSRF-TOKEN": guest.csrf("/")})
+    print("Demo one-click login, audit viewing and protected-route denial verified")
+
+
 def main():
     client = Client()
     login(client)
     if "--verify-only" in sys.argv:
         verify_audit(client)
+        verify_demo()
         return
     receipts = "receipt_id,reference_no,payer_name,amount,receipt_date,entered_by\n"
     accounting = "record_id,reference_no,module,amount,record_date,entered_by\n"
@@ -119,6 +136,7 @@ def main():
             raise AssertionError(f"{kind} export has an invalid file signature")
         print(f"{kind} export downloaded: {len(body)} bytes")
     verify_audit(client)
+    verify_demo()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+receipt_id,reference_no,payer_name,amount,receipt_date,entered_by
+DEMO-R-001,DEMO-REF-001,Synthetic Payer A,1250.00,2026-11-01,demo
+DEMO-R-002,DEMO-REF-002,Synthetic Payer B,840.00,2026-11-02,demo
+DEMO-R-003,DEMO-REF-003,Synthetic Payer C,2100.00,2026-11-03,demo

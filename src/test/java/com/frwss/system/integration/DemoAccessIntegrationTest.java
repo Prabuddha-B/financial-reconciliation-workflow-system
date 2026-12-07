@@ -1,0 +1,107 @@
+package com.frwss.system.integration;
+
+import com.frwss.system.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = {
+        "frwss.demo.enabled=true",
+        "spring.datasource.url=jdbc:h2:mem:demoaccess;DB_CLOSE_DELAY=-1"
+})
+@ActiveProfiles("test")
+class DemoAccessIntegrationTest {
+    @Autowired WebApplicationContext context;
+    @Autowired UserRepository users;
+    private MockMvc mvc;
+
+    @BeforeEach
+    void setUp() {
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+    }
+
+    @Test
+    void provisionsDedicatedDemoWithoutReplacingEvaluatorAccounts() {
+        var account = users.findByUsername("demo").orElseThrow();
+        assertTrue(account.isEnabled());
+        assertEquals(1, account.getRoles().size());
+        assertEquals("ROLE_DEMO", account.getRoles().iterator().next().getName());
+        assertTrue(account.getUserId() > 4);
+        assertNull(account.getPinHash());
+        assertEquals(1, users.countUsersByRole("ROLE_ADMIN"));
+        assertEquals(1, users.countUsersByRole("ROLE_ENTRY_STAFF"));
+        assertEquals(1, users.countUsersByRole("ROLE_APPROVER"));
+        assertEquals(1, users.countUsersByRole("ROLE_AUDITOR"));
+    }
+
+    @Test
+    void oneClickEntryCreatesARestrictedSessionWithoutCredentials() throws Exception {
+        mvc.perform(get("/login")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Try Interactive Demo")));
+        mvc.perform(post("/demo/login")).andExpect(status().isForbidden());
+        var result = mvc.perform(post("/demo/login").with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/"))
+                .andReturn();
+        var session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertEquals(900, session.getMaxInactiveInterval());
+        var security = (SecurityContext) session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        assertEquals("demo", security.getAuthentication().getName());
+        assertNull(security.getAuthentication().getCredentials());
+        assertEquals("ROLE_DEMO", security.getAuthentication().getAuthorities().iterator().next().getAuthority());
+        mvc.perform(get("/").session(session)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Demo environment:")));
+        mvc.perform(get("/admin/dashboard").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/admin/users").session(session)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void demoCanViewModulesButCannotEscalateOrMutateProtectedResources() throws Exception {
+        for (String path : new String[]{"/ingestion/upload", "/reconciliation", "/workflow/approvals", "/audit/logs", "/reports", "/tax", "/payment/dashboard"}) {
+            mvc.perform(get(path).with(user("demo").roles("DEMO"))).andExpect(status().isOk());
+        }
+        for (String path : new String[]{"/admin/users", "/admin/users/1/reset-password/form", "/security/switch-account", "/security/verify-pin", "/messages/compose"}) {
+            mvc.perform(get(path).with(user("demo").roles("DEMO"))).andExpect(status().isForbidden());
+        }
+        for (String path : new String[]{"/admin/users/1/disable", "/audit/acknowledge-break", "/api/webhooks/payment", "/api/workflows", "/messages/send", "/ingestion/bulk-upload", "/ingestion/manual/update", "/workflow/1/transition"}) {
+            mvc.perform(post(path).with(user("demo").roles("DEMO")).with(csrf()))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(put("/api/workflows/1/state").with(user("demo").roles("DEMO")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/payment/api/process").with(user("demo").roles("DEMO")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/admin/users").with(user("demo").roles("DEMO", "ADMIN")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void guestUploadsAreBoundedAndSampleDataIsAvailable() throws Exception {
+        mvc.perform(get("/demo-samples/receipts.csv").with(user("demo").roles("DEMO")))
+                .andExpect(status().isOk());
+        MockMultipartFile file = new MockMultipartFile("file", "oversize.csv", "text/csv", new byte[256 * 1024 + 1]);
+        mvc.perform(multipart("/ingestion/preview").file(file).param("dataType", "RECEIPT")
+                        .with(user("demo").roles("DEMO")).with(csrf()))
+                .andExpect(status().isOk()).andExpect(view().name("ingestion/upload"))
+                .andExpect(model().attribute("error", containsString("256 KB")));
+    }
+}

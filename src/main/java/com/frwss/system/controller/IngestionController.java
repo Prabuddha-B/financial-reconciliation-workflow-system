@@ -4,6 +4,7 @@
 package com.frwss.system.controller;
 
 import com.frwss.system.messaging.service.NotificationEvents;
+import com.frwss.system.security.demo.DemoAccessPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.frwss.system.dto.IngestionResult;
@@ -86,7 +87,16 @@ public class IngestionController {
                 return "ingestion/upload";
             }
 
+            boolean demo = DemoAccessPolicy.isDemo(SecurityContextHolder.getContext().getAuthentication());
+            if (demo && file.getSize() > 256 * 1024L) {
+                model.addAttribute("error", "Demo uploads are limited to 256 KB of synthetic data.");
+                return "ingestion/upload";
+            }
             IngestionResult result = ingestionService.processFileForPreview(file, dataType);
+            if (demo && result.getTotalRecords() > 200) {
+                model.addAttribute("error", "Demo uploads are limited to 200 records at a time.");
+                return "ingestion/upload";
+            }
 
             model.addAttribute("dataType", dataType);
             model.addAttribute("records", result.getRecords());
